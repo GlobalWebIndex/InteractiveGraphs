@@ -12,6 +12,7 @@
     { "type": "line", "use": "Change over time", "data": "categories, series", "deckTemplate": "Show change with lines" },
     { "type": "area", "use": "Volume over time, one series", "data": "categories, one series", "deckTemplate": "Show volume with an area" },
     { "type": "stacked-area", "use": "Parts of a total over time", "data": "categories, series", "deckTemplate": "Stack series with areas" },
+    { "type": "bar-marker", "use": "Comparing a group with a benchmark, such as an average", "data": "categories, two series (bar, then marker)", "deckTemplate": null, "static": "One bar per category, the benchmark is a 3px vertical line the height of the bar in neutral.100. Print the bar value, and the marker value if it matters." },
     { "type": "stacked-bar", "use": "Parts of a whole, horizontal", "data": "categories, series", "deckTemplate": "Show parts of a whole (stacked bar)" },
     { "type": "stacked-column", "use": "Parts of a whole, vertical", "data": "categories, series", "deckTemplate": null, "static": "Same rules as the stacked bar template, turned to columns. Print values in the segments that fit." },
     { "type": "heatmap", "use": "Spotting patterns", "data": "categories (rows), series (columns)", "deckTemplate": "Spot patterns with a heatmap" },

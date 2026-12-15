@@ -26,10 +26,10 @@ It works in any HTML page or CMS, and its styles are sealed inside the tag so th
 Add this once to the site-wide footer code, not to every page or chart:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.0/gwi-chart.standalone.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.1/gwi-chart.standalone.js"></script>
 ```
 
-`@1.8.0` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
+`@1.8.1` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
 
 ## Making a chart with Claude
 
@@ -206,6 +206,7 @@ Each view holds the data for that chart type, in the same format as without a fi
 | `stats` | Big numbers with a statement under each, no chart | `{"stats":[{"value":77,"label":"..."}]}` | Ovo numbers count up, a small % beside each when `unit="%"`. Two columns, one on narrow screens (`--gwi-stats-cols`) |
 | `stat-bar` | One tall bar that stretches from one big stat to the next, then loops | `{"stats":[{"value":80,"label":"...","mark":"*"}],"interval":3,"notes":["..."]}` | `mark` is a small superscript, `notes` print under the bar. Starts when scrolled into view |
 | `bar` | Comparing values | categories and series | One series: pink. Several series: grouped, up to six. Also: `labels="above"` puts each statement above a full-width bar, `ranked` adds numbered badges, `reference` draws a dotted line (for example the 50% Majority line), `"colors":[...]` in the data colours each bar, and `{"groups":[{"name","items":[{"name","value"}]}]}` draws bars in switchable groups. A `\n` in a label forces a line break Add `highlight="Name"` or an index to make one bar pink and the rest grey |
+| `bar-marker` | Comparing a group with a benchmark | categories and two series | Also `type="bar-benchmark"`. The first series is the bar, the second is drawn as a 3px vertical line the height of the bar (for example the average). The key shows both, the tooltip and table list both values |
 | `column` | Comparing groups across statements | categories and series | Scrolls sideways on very narrow screens |
 | `line` | Change over time | categories (years) and series | Smooth curves, an end dot per line, values on hover. Shorter than the default shape (about 16:9 plot) on line, area and stacked area |
 | `area` | Volume over time, one series | categories and one series | Pink, curved, with vertical grid lines |

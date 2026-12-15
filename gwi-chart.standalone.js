@@ -239,7 +239,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
   }
   var INSIGHT = { 'inline-donut': 1, 'inline-dots': 1 }; /* Inline insights: a card with a big number and one animated visual, no title, key or buttons */
   var TYPES = { bar: 'bar', bars: 'bar', column: 'column', columns: 'column', line: 'line', lines: 'line', area: 'area',
-    'stacked-area': 'stacked-area', 'stacked-bar': 'stacked-bar', 'stacked-column': 'stacked-column', 'stacked-col': 'stacked-column', heatmap: 'heatmap', treemap: 'treemap', sankey: 'sankey', alluvial: 'sankey', scatter: 'scatter', 'dot-plot': 'dot-plot', dot: 'dot-plot', dumbbell: 'dot-plot', slope: 'slope',
+    'stacked-area': 'stacked-area', 'stacked-bar': 'stacked-bar', 'stacked-column': 'stacked-column', 'stacked-col': 'stacked-column', heatmap: 'heatmap', treemap: 'treemap', sankey: 'sankey', alluvial: 'sankey', scatter: 'scatter', 'dot-plot': 'dot-plot', dot: 'dot-plot', dumbbell: 'dot-plot', slope: 'slope', 'bar-marker': 'bar', 'bar-benchmark': 'bar', benchmark: 'bar',
     'half-donut': 'half-donut', donut: 'half-donut', 'inline-donut': 'inline-donut', 'donut-stat': 'inline-donut', 'half-donut-stat': 'inline-donut', 'donut-highlight': 'inline-donut', 'inline-dots': 'inline-dots', 'dot-matrix': 'inline-dots', 'inline-dot-matrix': 'inline-dots', 'dots': 'inline-dots', stat: 'stat', 'big-number': 'stat', stats: 'stats', 'big-numbers': 'stats', 'stat-bar': 'stat-bar', 'big-bar': 'stat-bar' };
 
   /* ---------- chart builders. Each returns { h, svg, tips, hover, legend:{items,align,pad,line}, aria } ---------- */
@@ -260,6 +260,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     S.refAttr = a.reference; /* a dotted reference line on a bar chart: reference='{"value":50,"label":"Majority"}' */
     S.barH = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-bar-height')) || 0; /* --gwi-bar-height: 28px */
     S.wideCols = el.getAttribute('columns') === 'wide'; S.layoutSquare = el.getAttribute('layout') === 'square';
+    S.marker = /^(bar-marker|bar-benchmark|benchmark)$/i.test(String(el.getAttribute('type') || '').trim()); /* type="bar-marker": the second series is drawn as a 3px vertical line on each bar's track */
     S.above = el.getAttribute('labels') === 'above'; /* labels="above" */
     S.hidden = el._hidden || []; /* groups switched off with the key */
     return S;
@@ -273,9 +274,10 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     }
     return { cols: cols };
   }
-  function dataMax(d) { var m = 0; d.series.forEach(function (s) { s.values.forEach(function (v) { if (v > m) m = v; }); }); return m; }
+  function dataMax(d) { if (d.maxAll != null) return d.maxAll; var m = 0; d.series.forEach(function (s) { s.values.forEach(function (v) { if (v > m) m = v; }); }); return m; }
 
   function buildBar(d, S) {
+    var mkS = null; if (S.marker && !d.groups && d.series.length === 2) { mkS = d.series[1]; d = { cats: d.cats, catsRaw: d.catsRaw, catsMk: d.catsMk, series: [d.series[0]], raw: d.raw, maxAll: Math.max(dataMax(d), 0) }; }
     var W = S.W, ns = d.series.length, nc = d.cats.length, cc = colorsFor(d, S, 'bar'), cols = cc.cols, hi = cc.hi, A = S.anim;
     if (d.groups) return buildGroupBar(d, S);
     var narrow = W < 520 || S.above, fs = 15, tips = [], svg = '';
@@ -320,15 +322,17 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
         if (hi != null) { isHi = (i === hi); c = isHi ? C.pink : C.grey; }
         if (barCols && barCols[i]) c = barCols[i]; /* per-bar colours: "colors": ["#FF0077", "#FF80A9"] in the data */
         var L = Math.max(RAD * 2, clamp(v / dom, 0, 1) * trackW), ti = tips.length, dl = i * 0.07 + k * 0.05;
-        tips.push({ t: cat, rows: [{ c: c, n: d.series[k].name, v: S.vf(v) }], s: k });
+        var mv = mkS ? mkS.values[i] : null, trow = [{ c: c, n: d.series[k].name, v: S.vf(v) }]; if (mkS) trow.push({ c: C.ink, n: mkS.name, v: S.vf(mv) });
+        tips.push({ t: cat, rows: trow, s: k });
         fills += '<rect x="' + r1(x0) + '" y="' + r1(y) + '" width="' + r1(trackW) + '" height="' + bh + '" rx="' + rx + '" style="fill:var(--gwi-track,' + C.bar + ')"/>';
         fills += Rc('data-m="' + ti + '" data-s="' + k + '" x="' + r1(x0) + '" y="' + r1(y) + '" width="' + (A ? 0 : r1(L)) + '" height="' + bh + '" rx="' + rx + '" fill="' + c + '"', A ? an('width', 0, r1(L), dl) : '');
+        if (mkS && isFinite(mv)) fills += '<rect class="mk" x="' + r1(x0 + clamp(mv / dom, 0, 1) * trackW - 1.5) + '" y="' + r1(y) + '" width="3" height="' + bh + '" rx="1.5" fill="' + C.ink + '" pointer-events="none"/>'; /* the benchmark: a 3px line the height of the bar */
         vals += T(W, y + bh / 2 + vfs / 3, S.vs(v), { size: vfs, w: 700, a: 'end', fill: labelFill(c), attrs: ' data-m="' + ti + '" data-s="' + k + '" data-cv="' + v + '" data-delay="' + dl + '"' });
         rest += '<rect class="hit" x="0" y="' + r1(y - gp / 2) + '" width="' + W + '" height="' + (bh + gp) + '" fill="transparent"' + mark(' data-s="' + k + '"', ti, cat + ', ' + d.series[k].name + ': ' + S.vf(v)) + '/>';
       }
     });
     svg += fills + '<g class="fade">' + vals + '</g>' + rest;
-    return { h: H, svg: svg, tips: tips, seriesFocus: ns > 1, legend: ns > 1 ? { items: d.series.map(function (s, i) { return [s.name, cols[i]]; }), align: 'end' } : null, aria: 'Bar chart' };
+    return { h: H, svg: svg, tips: tips, seriesFocus: ns > 1, legend: mkS ? { items: [[d.series[0].name, cols[0]], [mkS.name, C.ink, 'mk']], align: 'end' } : ns > 1 ? { items: d.series.map(function (s, i) { return [s.name, cols[i]]; }), align: 'end' } : null, aria: 'Bar chart' };
   }
 
   function buildGroupBar(d, S) { /* bars in groups: one colour per group, a rule between groups, and the key switches groups on and off */
@@ -1002,7 +1006,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     '.legend li{display:flex;align-items:center;gap:8px;cursor:default;border-radius:4px;padding:2px 0}',
     '.legend li{transition:filter .15s,opacity .15s}.legend li.off{filter:grayscale(1) opacity(.3)}','.legend i{display:block;width:14px;height:14px;border-radius:3px;flex:none}',
     '.legend.dot i{width:14px;height:14px;border-radius:50%}',
-    '.legend.line i{width:20px;height:3px;border-radius:2px}',
+    '.legend.line i{width:20px;height:3px;border-radius:2px}','.legend li.mk i{width:3px;height:14px;border-radius:2px;margin:0 5.5px}',
     '.stage{position:relative;width:100%;min-height:80px}',
     '.stage.scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:6px}',
     'svg.chart{display:block;width:100%;height:auto;overflow:visible;font-family:var(--gwi-font,' + FONT + ');font-feature-settings:"lnum"}',
@@ -1203,7 +1207,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     _render(isResize) {
       var self = this, type = TYPES[(this.getAttribute('type') || '').toLowerCase()];
       if (!this._data) { if (!this.getAttribute('src')) { this._renderShell(); this._q('.stage').innerHTML = '<div class="msg">No data yet. Add a src URL, a data attribute or a &lt;script type="application/json"&gt; child, or set the data property.</div>'; } return; }
-      if (!type) { this._fail('Unknown chart type "' + this.getAttribute('type') + '". Use: bar, column, line, area, stacked-area, stacked-bar, stacked-column, heatmap, treemap, sankey, scatter, dot-plot, slope, half-donut, inline-donut, inline-dots, stat, stats or stat-bar.'); return; }
+      if (!type) { this._fail('Unknown chart type "' + this.getAttribute('type') + '". Use: bar, bar-marker, column, line, area, stacked-area, stacked-bar, stacked-column, heatmap, treemap, sankey, scatter, dot-plot, slope, half-donut, inline-donut, inline-dots, stat, stats or stat-bar.'); return; }
       fontsReady().then(function () { self._draw(type, !!isResize); });
     }
     _tok(root) { /* point the colours and corner radius drawn into the SVG / inline styles at their custom properties */
@@ -1255,7 +1259,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
           '<div class="tablewrap sr" data-table></div>';
         this._buildTable(d, S, type);
         var lg = res.legend;
-        legend.innerHTML = !lg ? '' : lg.gradient ? '<li class="gr"><div class="pill" style="background:linear-gradient(90deg,' + lg.gradient.stops.join(',') + ')"></div><div class="gl">' + lg.gradient.labels.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div></li>' : lg.items.map(function (it, i) { return '<li data-k="' + i + '"><i style="background:' + it[1] + '"></i>' + (S.flags ? flagTag(flagUri(it[0])) : '') + esc(it[0]) + '</li>'; }).join('');
+        legend.innerHTML = !lg ? '' : lg.gradient ? '<li class="gr"><div class="pill" style="background:linear-gradient(90deg,' + lg.gradient.stops.join(',') + ')"></div><div class="gl">' + lg.gradient.labels.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div></li>' : lg.items.map(function (it, i) { return '<li' + (it[2] === 'mk' ? ' class="mk"' : ' data-k="' + i + '"') + '><i style="background:' + it[1] + '"></i>' + (S.flags ? flagTag(flagUri(it[0])) : '') + esc(it[0]) + '</li>'; }).join('');
         legend.className = 'legend' + (lg && lg.align === 'end' ? ' end' : '') + (lg && lg.line ? ' line' : '') + (lg && lg.dot ? ' dot' : '');
         keyrow.classList.toggle('on', !!lg || hasF); keyrow.classList.toggle('nolg', !lg);
         legend.style.display = lg ? '' : 'none'; legend.style.paddingLeft = lg && lg.pad ? lg.pad + 'px' : '';
@@ -1608,7 +1612,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
   window.GwiChart = window.GwiChart || {};
   window.GwiChart.version = '1.7.0';
   window.GwiChart.cssVars = VARNAMES.slice();
-  window.GwiChart.types = ['bar', 'column', 'line', 'area', 'stacked-area', 'stacked-bar', 'stacked-column', 'heatmap', 'treemap', 'sankey', 'scatter', 'dot-plot', 'slope', 'half-donut', 'inline-donut', 'inline-dots', 'stat', 'stats', 'stat-bar'];
+  window.GwiChart.types = ['bar', 'bar-marker', 'column', 'line', 'area', 'stacked-area', 'stacked-bar', 'stacked-column', 'heatmap', 'treemap', 'sankey', 'scatter', 'dot-plot', 'slope', 'half-donut', 'inline-donut', 'inline-dots', 'stat', 'stats', 'stat-bar'];
   fontCSS();
   customElements.define('gwi-chart', GwiChart);
   if (!customElements.get('gwi-chart-carousel')) customElements.define('gwi-chart-carousel', GwiCarousel);
