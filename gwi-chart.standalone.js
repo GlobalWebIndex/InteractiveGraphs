@@ -133,6 +133,22 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     if (n > SEQ.length && window.console) console.warn('gwi-chart: more than six series is not covered by the colour rules, so the colours repeat. Group the smallest into "Other" or split into several charts.');
     var o = []; for (var i = 0; i < n; i++) o.push(SEQ[i % SEQ.length]); return o;
   }
+  /* With a % symbol the subtitle wraps a little narrower, and never leaves fewer than 4 words alone on its last line. A subtitle that fits one line is left alone. */
+  function fitSub(sub, on) {
+    if (!sub) return; sub.style.maxWidth = ''; if (!on) return;
+    var w0 = sub.getBoundingClientRect().width; if (!(w0 > 0)) return;
+    function lineWords() {
+      var tops = [], cnt = [], tw0 = document.createTreeWalker(sub, NodeFilter.SHOW_TEXT), n, m, r, rc, y;
+      while ((n = tw0.nextNode())) { var re = /\S+/g; while ((m = re.exec(n.nodeValue))) { r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); rc = r.getClientRects()[0]; if (!rc) continue; y = Math.round(rc.top); if (!tops.length || Math.abs(y - tops[tops.length - 1]) > 4) { tops.push(y); cnt.push(1); } else cnt[cnt.length - 1]++; } }
+      return cnt;
+    }
+    if (lineWords().length < 2) return;
+    for (var w = w0 * 0.9; w > w0 * 0.55; w -= w0 * 0.02) {
+      sub.style.maxWidth = Math.round(w) + 'px';
+      var c = lineWords(); if (c[c.length - 1] >= 4) return;
+    }
+    sub.style.maxWidth = '';
+  }
   function labelFill(c) { return c === C.grey ? C.muted : c; } /* grey bars get readable grey numbers */
   function textOn(c) { return DARK_ON[c] ? C.ink100 : C.white; }
   function nice(max, pct) {
@@ -305,7 +321,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     var fills = '', vals = '', rest = '';
     if (S.pct) rest += sym('top', W - vw / 2, symH('top') / 2);
     if (ref) { var rxp = x0 + clamp(+ref.value / dom, 0, 1) * trackW, ry0 = (S.pct ? Math.ceil(symH('top')) : 0) + 4, ry1 = ry0 + 22; /* dotted reference line over every track, with its label above */
-      if (refBeside) { ry0 = 0; ry1 = Math.max(ry0 + 22, top - 6); }
+      if (refBeside) { ry0 = 0; ry1 = Math.max(ry0 + 22, top - 6); ry0 = ry1 - 22; } /* the label sits just above the line */
       vals += T(rxp, ry0 + 12, ref.label || '', { size: 13, w: 600, a: 'middle' }) + '<line x1="' + r1(rxp) + '" x2="' + r1(rxp) + '" y1="' + r1(ry1) + '" y2="' + r1(H - 4) + '" stroke="' + C.ink + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" aria-hidden="true"/>'; }
     d.cats.forEach(function (cat, i) {
       var rt = top + i * pitch, y0 = rt + labH, k;
@@ -1257,6 +1273,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
       else {
         this._anim = this._anim; var S = ctx(this, d, W); S.raw = raw; S.anim = animate;
         var res = BUILD[type](d, S); this._res = res; this._S = S;
+        fitSub(this._q('.sub'), !!S.pct);
         var pre = animate ? ' pre' : '';
         var SW = res.w || W; stage.classList.toggle('scroll', SW > W + 1);
         stage.innerHTML = '<svg class="chart' + pre + '" width="' + SW + '" height="' + res.h + '" viewBox="0 0 ' + SW + ' ' + r1(res.h) + '"' + (SW > W + 1 ? ' style="width:' + SW + 'px"' : '') + ' role="img" aria-label="' + esc((a.title || res.aria) + '. ' + (a.subtitle || '')) + '">' + res.svg + '</svg>' + (a.footnote ? '<p class="fnote">' + esc(a.footnote) + '</p>' : '') +
