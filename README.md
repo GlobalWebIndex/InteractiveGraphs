@@ -26,10 +26,10 @@ It works in any HTML page or CMS, and its styles are sealed inside the tag so th
 Add this once to the site-wide footer code, not to every page or chart:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.7.0/gwi-chart.standalone.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.0/gwi-chart.standalone.js"></script>
 ```
 
-`@1.7.0` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
+`@1.8.0` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
 
 ## Making a chart with Claude
 
@@ -212,7 +212,7 @@ Each view holds the data for that chart type, in the same format as without a fi
 | `stacked-area` | Parts of a total over time | categories and series | Series stack in colour order |
 | `stacked-bar` | Parts of a whole | categories and series | Rows are normalised to 100 (`normalize="false"` for absolute totals). Key sits left under the subtitle. No numbers on the bars, a value appears in the segment you hover |
 | `stacked-column` | Parts of a whole, as columns | categories and series | Also `type="stacked-col"`. Normalised to 100 like stacked bar (`normalize="false"` for absolute totals). Values show in segments that fit, hover shows any segment |
-| `heatmap` | Spotting patterns | categories are rows, series are columns | One pink hue, light to dark. The key is a gradient pill under the subtitle with the minimum, middle and maximum. Cells show their value on hover only |
+| `heatmap` | Spotting patterns | categories are rows, series are columns | One hue, light to dark (pink by default, or set `min-color` and `max-color`). The key is a gradient pill under the subtitle with the minimum, middle and maximum. Cells show their value on hover only |
 | `treemap` | Size and share | items | Biggest tile gets the darkest step. Hover a tile to see its value in the bottom right corner, with the other tiles greyed out and no pop up |
 | `sankey` | Flows between stages, such as discover, research, buy | links (and optional stages) | Also `type="alluvial"`. Hover a node or ribbon to follow its flow, values show in place. See the data format above |
 | `scatter` | Two measures against each other | points (name, x, y, optional group) | Axis titles from `xLabel` and `yLabel`. Names sit beside the dots and avoid each other. A `group` on each point colours by group. See the data format above |
@@ -234,6 +234,7 @@ Each view holds the data for that chart type, in the same format as without a fi
 | `unit` | `%` shows the GWI % symbol once and prints plain numbers. `$`, `£` or `€` prefixes every value. Any other text, such as `h`, is added after every value |
 | `color` | Inline insights: the highlighted part, as a design system token path from `tokens/color.json`, for example `color="lime.40"`, `color="pink.80"`, `color="dataviz.pink_deep"` (`color.` in front is fine). A hex that is not a token logs a warning. A light colour (lime, light pinks, grey) keeps the number and rule in ink so they stay readable. Default `pink.100` |
 | `track-color` | Inline insights: the rest of the donut, same token names. Default `neutral.40` |
+| `min-color`, `max-color` | Heatmap: the colour of the lowest and highest cell, as design system token paths, for example `min-color="lime.20" max-color="lime.50"`. Cells and the key gradient blend between the two, and cell text switches between dark and white for contrast. Leave both out for the default pink ramp. Set only one and the other end keeps its pink default |
 | `background` | Inline insights: the card colour, as a design system token path, for example `background="neutral.20"`. Default `neutral.30` |
 | `highlight` | Bars and columns, one series only. A category name or index becomes pink, the rest grey |
 | `decimals` | Fixed decimals for every number. Default is none for whole numbers and one otherwise |
@@ -291,7 +292,7 @@ All are optional. Nothing changes if you set none.
 | `--gwi-ramp-1` … `--gwi-ramp-9` | Pink ramp used by treemap, donut and heatmap (7 is `--gwi-pink`) | Pink 10 to Pink 90 |
 | `--gwi-ink`, `--gwi-ink-strong` | Text, axis ink, outlines, button text | #282523, #1E1B1A |
 | `--gwi-muted`, `--gwi-soft` | Subtitle and secondary text | #7F7B79, #9C9896 |
-| `--gwi-grid`, `--gwi-track`, `--gwi-axis` | Rules, bar tracks, axis lines | #E8E5E3, #F9F7F6, #D4D0CE |
+| `--gwi-grid`, `--gwi-track`, `--gwi-axis` | Rules, bar tracks, axis lines | #E8E5E3, #E8E5E3, #D4D0CE |
 | `--gwi-radius` | Corner radius of bars, columns, tiles, cards | 6px |
 | `--gwi-bar-height` | Thickness of bars in single-series bar charts (a number with px) | 16px |
 | `--gwi-font` | Font for all UI text. Use one with metrics close to Instrument Sans, labels are measured with the default | Instrument Sans |
@@ -343,3 +344,7 @@ The token table behind `color` and `track-color` is `TOKENS` near the top of `so
 
 Edit `source/gwi-chart.js`, then run `python3 source/build-standalone.py` to rebuild the standalone file. Colours, mark sizes and
 the key gap are constants at the top of the file, and they come from the GWI Design System colour tokens and data viz rules. If a design rule changes there, change it here too.
+
+### Coloured part of a bar label
+
+Wrap part of a bar category name in `{{text|colour}}` to colour it, for example `"Search engines {{(-11 pts vs 2016)|dataviz.pink_deep}}"`. The colour is a design system token (`lime.40`, `dataviz.pink_deep`) or a hex. The tooltip, table and CSV show the plain text. Works on bar charts, in the left-label and `labels="above"` layouts.
