@@ -26,10 +26,10 @@ It works in any HTML page or CMS, and its styles are sealed inside the tag so th
 Add this once to the site-wide footer code, not to every page or chart:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.1/gwi-chart.standalone.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.2/gwi-chart.standalone.js"></script>
 ```
 
-`@1.8.1` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
+`@1.8.2` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
 
 ## Making a chart with Claude
 
@@ -303,6 +303,7 @@ All are optional. Nothing changes if you set none.
 | `--gwi-stats-cols`, `--gwi-stats-gap` | Columns and gap of the big-number grid | 2, 40px |
 | `--gwi-stat-bar-height` | Height of the stat-bar | responsive |
 | `--gwi-head-gap`, `--gwi-foot-gap` | Space under the title block, space above the footer | 40px, 37px |
+| `--gwi-key-gap` | Space between the key (legend) and the chart below it | 40px |
 | `--gwi-btn-radius`, `--gwi-btn-height` | Button shape | 15px, 30px |
 | `--gwi-max-width` | Max width of the chart | 100% |
 

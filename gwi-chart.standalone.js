@@ -969,7 +969,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
    * The stylesheet reads the variables directly. For colours drawn into the SVG, _tok() points each token colour at its variable. */
   var TOKS = [[C.pink, '--gwi-pink'], [C.lime, '--gwi-lime'], [C.deep, '--gwi-deep'], [C.dlime, '--gwi-dlime'], [C.orange, '--gwi-orange'], [C.dorange, '--gwi-dorange'], [C.ink, '--gwi-ink'], [C.ink100, '--gwi-ink-strong'], [C.muted, '--gwi-muted'], [C.soft, '--gwi-soft'], [C.grid, '--gwi-grid'], [C.track, '--gwi-track'], [C.axis, '--gwi-axis'], [C.grey, '--gwi-grey']];
   MAG.forEach(function (h, i) { if (i !== 6) TOKS.push([h, '--gwi-ramp-' + (i + 1)]); }); /* step 7 of the ramp is the brand pink */
-  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
+  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
   TOKS.forEach(function (t) { TOKMAP[t[0].toUpperCase()] = t[1]; VARNAMES.push(t[1]); });
   var TOKRE = /(?<![,\w])#[0-9a-fA-F]{6}\b/g;
   function tokText(t) { return t.replace(TOKRE, function (h) { var v = TOKMAP[h.toUpperCase()]; return v ? 'var(' + v + ',' + h + ')' : h; }); }
@@ -985,7 +985,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     '.sub{margin:10px 0 0;font-size:var(--gwi-sub-size,16px);font-weight:400;color:' + C.muted + ';max-width:60ch;text-wrap:pretty}',
     '.legend{display:flex;flex-wrap:wrap;gap:8px ' + KEYGAP + 'px;margin:0;padding:0;list-style:none;font-size:14px;font-weight:500;flex:1 1 auto;min-width:0}',
     '.legend.end{justify-content:flex-start}',
-    '.keyrow{display:none;flex-wrap:wrap;align-items:flex-start;gap:16px;margin:0 0 40px}.keyrow.on{display:flex}',
+    '.keyrow{display:none;flex-wrap:wrap;align-items:flex-start;gap:16px;margin:0 0 var(--gwi-key-gap,40px)}.keyrow.on{display:flex}',
     '.keyrow.tbl .legend{display:none}.keyrow.tbl:not(.hasf){display:none}',
     '.keyrow.nolg .filter{margin-left:0}','.filter{margin-left:auto;flex:none;display:none;max-width:100%}.keyrow.hasf .filter{display:block}',
     '.filter{position:relative}.filter .fl{font-size:13px;font-weight:500;color:' + C.muted + ';margin-right:8px}',
