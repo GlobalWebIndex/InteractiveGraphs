@@ -257,6 +257,7 @@
     S.ranked = el.hasAttribute('ranked') && el.getAttribute('ranked') !== 'false'; /* pink numbered circles beside the rows of a bar chart */
     S.refAttr = a.reference; /* a dotted reference line on a bar chart: reference='{"value":50,"label":"Majority"}' */
     S.lblW = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-label-width')) || 0; /* --gwi-label-width: 45 (percent of the chart width the bar labels may use, 20 to 60) */
+    S.pctGap = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-pct-gap')); if (isNaN(S.pctGap)) S.pctGap = null; /* --gwi-pct-gap: 4px (space between the % symbol and the first bar) */
     S.barH = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-bar-height')) || 0; /* --gwi-bar-height: 28px */
     S.wideCols = el.getAttribute('columns') === 'wide'; S.layoutSquare = el.getAttribute('layout') === 'square';
     S.marker = /^(bar-marker|bar-benchmark|benchmark)$/i.test(String(el.getAttribute('type') || '').trim()); /* type="bar-marker": the second series is drawn as a 3px vertical line on each bar's track */
@@ -285,7 +286,7 @@
     var maxLab = 0; d.cats.forEach(function (c, i) { String(d.catsRaw ? d.catsRaw[i] : c).split(/\n/).forEach(function (p) { maxLab = Math.max(maxLab, tw(p, fs, 500) + (S.flags && flagUri(p) ? FLAGW : 0)); }); });
     var lw = narrow ? 0 : Math.min(Math.ceil(maxLab) + rkW + 4, W * (S.lblW >= 20 && S.lblW <= 60 ? S.lblW / 100 : rk ? 0.42 : 0.34));
     var vfs = ns === 1 ? 15 : 14, vw = 0; d.series.forEach(function (s) { s.values.forEach(function (v) { vw = Math.max(vw, tw(S.vs(v), vfs, 700)); }); }); vw = Math.ceil(vw);
-    var top = S.pct ? Math.ceil(symH('top')) + (ns === 1 ? 10 : 16) : 2, labH = narrow ? 26 : 0, bh = ns === 1 ? 16 : 12, gp = 4, sep = ns === 1 ? 12 : 22, fixBh = S.barH > 0; if (fixBh) bh = S.barH;
+    var top = S.pct ? Math.ceil(symH('top')) + (S.pctGap != null ? S.pctGap : ns === 1 ? 10 : 16) : 2, labH = narrow ? 26 : 0, bh = ns === 1 ? 16 : 12, gp = 4, sep = ns === 1 ? 12 : 22, fixBh = S.barH > 0; if (fixBh) bh = S.barH;
     var aLines = null; /* labels="above": the statement sits above its bar (up to three lines) and the bar runs the full width of the chart */
     if (S.above) { aLines = d.cats.map(function (c, i) { return wrapText(d.catsRaw ? d.catsRaw[i] : c, W - rkW - vw - 24, 16, 500, 3); }); labH = Math.max.apply(null, aLines.map(function (l) { return l.length; })) * 21 + 10; if (S.height === 0 && ns === 1) sep = 18; }
     if (ref) top += 30;
@@ -342,7 +343,7 @@
     var maxLab = 0; vis.forEach(function (it) { String(it.raw).split(/\n/).forEach(function (p) { maxLab = Math.max(maxLab, tw(p, fs, 500)); }); });
     var lw = narrow ? 0 : Math.min(Math.ceil(maxLab) + 4, W * 0.34), vfs = 18, vw = 0;
     vis.forEach(function (it) { vw = Math.max(vw, tw(S.vs(it.v), vfs, 700)); }); vw = Math.ceil(vw);
-    var top = S.pct ? Math.ceil(symH('top')) + 16 : 2, bh = 30, labH = narrow ? 26 : 0, rowH = narrow ? bh + labH : 40, gp = 8, gs = 26, aL = null;
+    var top = S.pct ? Math.ceil(symH('top')) + (S.pctGap != null ? S.pctGap : 16) : 2, bh = 30, labH = narrow ? 26 : 0, rowH = narrow ? bh + labH : 40, gp = 8, gs = 26, aL = null;
     if (S.above) { /* labels="above": the statement (up to three lines) sits above a full-width bar */
       aL = {}; vis.forEach(function (it) { aL[it.raw] = wrapText(it.raw, W - vw - 24, 16, 500, 3); }); labH = Math.max.apply(null, vis.map(function (it) { return aL[it.raw].length; })) * 21 + 6; rowH = labH + bh; gp = 18; gs = 40; top += 12;
     }
@@ -968,7 +969,7 @@
    * The stylesheet reads the variables directly. For colours drawn into the SVG, _tok() points each token colour at its variable. */
   var TOKS = [[C.pink, '--gwi-pink'], [C.lime, '--gwi-lime'], [C.deep, '--gwi-deep'], [C.dlime, '--gwi-dlime'], [C.orange, '--gwi-orange'], [C.dorange, '--gwi-dorange'], [C.ink, '--gwi-ink'], [C.ink100, '--gwi-ink-strong'], [C.muted, '--gwi-muted'], [C.soft, '--gwi-soft'], [C.grid, '--gwi-grid'], [C.track, '--gwi-track'], [C.axis, '--gwi-axis'], [C.grey, '--gwi-grey']];
   MAG.forEach(function (h, i) { if (i !== 6) TOKS.push([h, '--gwi-ramp-' + (i + 1)]); }); /* step 7 of the ramp is the brand pink */
-  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
+  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-pct-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
   TOKS.forEach(function (t) { TOKMAP[t[0].toUpperCase()] = t[1]; VARNAMES.push(t[1]); });
   var TOKRE = /(?<![,\w])#[0-9a-fA-F]{6}\b/g;
   function tokText(t) { return t.replace(TOKRE, function (h) { var v = TOKMAP[h.toUpperCase()]; return v ? 'var(' + v + ',' + h + ')' : h; }); }
