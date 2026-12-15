@@ -291,7 +291,8 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     var top = S.pct ? Math.ceil(symH('top')) + (S.pctGap != null ? S.pctGap : ns === 1 ? 10 : 16) : 2, labH = narrow ? 26 : 0, bh = ns === 1 ? 16 : 12, gp = 4, sep = ns === 1 ? 12 : 22, fixBh = S.barH > 0; if (fixBh) bh = S.barH;
     var aLines = null; /* labels="above": the statement sits above its bar (up to three lines) and the bar runs the full width of the chart */
     if (S.above) { aLines = d.cats.map(function (c, i) { return wrapText(d.catsRaw ? d.catsRaw[i] : c, W - rkW - vw - 24, 16, 500, 3); }); labH = Math.max.apply(null, aLines.map(function (l) { return l.length; })) * 21 + 10; if (S.height === 0 && ns === 1) sep = 18; }
-    if (ref) top += 30;
+    var refBeside = false; /* a reference label that fits beside the % symbol shares its row, so the first bar keeps the usual gap below the symbol */
+    if (ref) { var rdom = S.max || (S.pct && dataMax(d) <= 100 ? 100 : nice(dataMax(d)).max), rx0 = narrow ? 0 : lw + 20, rtw = Math.max(40, W - vw - 16 - rx0); refBeside = !!S.pct && rx0 + clamp(+ref.value / rdom, 0, 1) * rtw + tw(ref.label || '', 13, 600) / 2 < W - 44; if (!refBeside) top += 30; }
     function nat() { var g = ns * bh + (ns - 1) * gp; return top + (nc - 1) * (labH + g + sep) + labH + g + 4; }
     var H = nat();
     if (S.height && ns === 1 && S.height > H) { bh = (S.height - top - 4 - (nc - 1) * sep) / nc; H = nat(); } /* height="380": the bars grow so the last one ends exactly at that height */
@@ -303,8 +304,9 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     var dom = S.max || (S.pct && dataMax(d) <= 100 ? 100 : nice(dataMax(d)).max);
     var fills = '', vals = '', rest = '';
     if (S.pct) rest += sym('top', W - vw / 2, symH('top') / 2);
-    if (ref) { var rxp = x0 + clamp(+ref.value / dom, 0, 1) * trackW, ry0 = (S.pct ? Math.ceil(symH('top')) : 0) + 4; /* dotted reference line over every track, with its label above */
-      vals += T(rxp, ry0 + 12, ref.label || '', { size: 13, w: 600, a: 'middle' }) + '<line x1="' + r1(rxp) + '" x2="' + r1(rxp) + '" y1="' + r1(ry0 + 22) + '" y2="' + r1(H - 4) + '" stroke="' + C.ink + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" aria-hidden="true"/>'; }
+    if (ref) { var rxp = x0 + clamp(+ref.value / dom, 0, 1) * trackW, ry0 = (S.pct ? Math.ceil(symH('top')) : 0) + 4, ry1 = ry0 + 22; /* dotted reference line over every track, with its label above */
+      if (refBeside) { ry0 = 0; ry1 = Math.max(ry0 + 22, top - 6); }
+      vals += T(rxp, ry0 + 12, ref.label || '', { size: 13, w: 600, a: 'middle' }) + '<line x1="' + r1(rxp) + '" x2="' + r1(rxp) + '" y1="' + r1(ry1) + '" y2="' + r1(H - 4) + '" stroke="' + C.ink + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" aria-hidden="true"/>'; }
     d.cats.forEach(function (cat, i) {
       var rt = top + i * pitch, y0 = rt + labH, k;
       if (ns > 1 && i < nc - 1) rest += '<line x1="1" x2="' + (W - 1) + '" y1="' + r1(rt + labH + gH + sep / 2) + '" y2="' + r1(rt + labH + gH + sep / 2) + '" stroke="' + C.grid + '" stroke-width="1.5" stroke-linecap="round"/>'; /* a line between the groups, same as the column chart */
