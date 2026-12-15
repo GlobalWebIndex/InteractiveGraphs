@@ -26,10 +26,10 @@ It works in any HTML page or CMS, and its styles are sealed inside the tag so th
 Add this once to the site-wide footer code, not to every page or chart:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.2/gwi-chart.standalone.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.8.3/gwi-chart.standalone.js"></script>
 ```
 
-`@1.8.2` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
+`@1.8.3` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
 
 ## Making a chart with Claude
 
@@ -243,6 +243,7 @@ Each view holds the data for that chart type, in the same format as without a fi
 | `height` | Fixed plot height in pixels for column, line, area, stacked area, treemap and one-series bar (the bars grow to fill it). Overrides the 4:3 shape |
 | `ranked` | `bar`, one series: numbered pink badges left of the labels |
 | `reference` | `bar`: a dotted vertical line with a label, e.g. `reference='{"value":50,"label":"Majority"}'`. Use with `max="100"` |
+| `footnote` | A short note printed under the chart, for example `footnote="*or influencer endorsements"`. Use it with an asterisk in a label |
 | `labels` | `above` on a one-series `bar`: statement above the bar, bar at full width. Below 520px wide this is always the layout |
 | `filename` | Name of the downloaded JPG (default is the title) |
 | `columns` | `wide` on a one-series `column`: columns as wide as their cell, minus a 30px gap |
@@ -304,6 +305,7 @@ All are optional. Nothing changes if you set none.
 | `--gwi-stat-bar-height` | Height of the stat-bar | responsive |
 | `--gwi-head-gap`, `--gwi-foot-gap` | Space under the title block, space above the footer | 40px, 37px |
 | `--gwi-key-gap` | Space between the key (legend) and the chart below it | 40px |
+| `--gwi-label-width` | `bar`: share of the chart width the category labels may use, as a number from 20 to 60 (for example `--gwi-label-width:45`) | 34 |
 | `--gwi-btn-radius`, `--gwi-btn-height` | Button shape | 15px, 30px |
 | `--gwi-max-width` | Max width of the chart | 100% |
 

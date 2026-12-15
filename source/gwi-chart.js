@@ -256,6 +256,7 @@
     S.max = a.max ? +a.max : 0;
     S.ranked = el.hasAttribute('ranked') && el.getAttribute('ranked') !== 'false'; /* pink numbered circles beside the rows of a bar chart */
     S.refAttr = a.reference; /* a dotted reference line on a bar chart: reference='{"value":50,"label":"Majority"}' */
+    S.lblW = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-label-width')) || 0; /* --gwi-label-width: 45 (percent of the chart width the bar labels may use, 20 to 60) */
     S.barH = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-bar-height')) || 0; /* --gwi-bar-height: 28px */
     S.wideCols = el.getAttribute('columns') === 'wide'; S.layoutSquare = el.getAttribute('layout') === 'square';
     S.marker = /^(bar-marker|bar-benchmark|benchmark)$/i.test(String(el.getAttribute('type') || '').trim()); /* type="bar-marker": the second series is drawn as a 3px vertical line on each bar's track */
@@ -282,7 +283,7 @@
     var rk = S.ranked && ns === 1, rkW = rk ? 36 : 0, barCols = ns === 1 && S.raw && Array.isArray(S.raw.colors) ? S.raw.colors : null;
     var ref = null; try { ref = S.refAttr ? JSON.parse(S.refAttr) : (S.raw && S.raw.reference); } catch (e) { ref = null; } if (ref && !(+ref.value > 0)) ref = null;
     var maxLab = 0; d.cats.forEach(function (c, i) { String(d.catsRaw ? d.catsRaw[i] : c).split(/\n/).forEach(function (p) { maxLab = Math.max(maxLab, tw(p, fs, 500) + (S.flags && flagUri(p) ? FLAGW : 0)); }); });
-    var lw = narrow ? 0 : Math.min(Math.ceil(maxLab) + rkW + 4, W * (rk ? 0.42 : 0.34));
+    var lw = narrow ? 0 : Math.min(Math.ceil(maxLab) + rkW + 4, W * (S.lblW >= 20 && S.lblW <= 60 ? S.lblW / 100 : rk ? 0.42 : 0.34));
     var vfs = ns === 1 ? 15 : 14, vw = 0; d.series.forEach(function (s) { s.values.forEach(function (v) { vw = Math.max(vw, tw(S.vs(v), vfs, 700)); }); }); vw = Math.ceil(vw);
     var top = S.pct ? Math.ceil(symH('top')) + (ns === 1 ? 10 : 16) : 2, labH = narrow ? 26 : 0, bh = ns === 1 ? 16 : 12, gp = 4, sep = ns === 1 ? 12 : 22, fixBh = S.barH > 0; if (fixBh) bh = S.barH;
     var aLines = null; /* labels="above": the statement sits above its bar (up to three lines) and the bar runs the full width of the chart */
@@ -967,7 +968,7 @@
    * The stylesheet reads the variables directly. For colours drawn into the SVG, _tok() points each token colour at its variable. */
   var TOKS = [[C.pink, '--gwi-pink'], [C.lime, '--gwi-lime'], [C.deep, '--gwi-deep'], [C.dlime, '--gwi-dlime'], [C.orange, '--gwi-orange'], [C.dorange, '--gwi-dorange'], [C.ink, '--gwi-ink'], [C.ink100, '--gwi-ink-strong'], [C.muted, '--gwi-muted'], [C.soft, '--gwi-soft'], [C.grid, '--gwi-grid'], [C.track, '--gwi-track'], [C.axis, '--gwi-axis'], [C.grey, '--gwi-grey']];
   MAG.forEach(function (h, i) { if (i !== 6) TOKS.push([h, '--gwi-ramp-' + (i + 1)]); }); /* step 7 of the ramp is the brand pink */
-  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
+  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
   TOKS.forEach(function (t) { TOKMAP[t[0].toUpperCase()] = t[1]; VARNAMES.push(t[1]); });
   var TOKRE = /(?<![,\w])#[0-9a-fA-F]{6}\b/g;
   function tokText(t) { return t.replace(TOKRE, function (h) { var v = TOKMAP[h.toUpperCase()]; return v ? 'var(' + v + ',' + h + ')' : h; }); }
@@ -1005,7 +1006,7 @@
     '.legend li{transition:filter .15s,opacity .15s}.legend li.off{filter:grayscale(1) opacity(.3)}','.legend i{display:block;width:14px;height:14px;border-radius:3px;flex:none}',
     '.legend.dot i{width:14px;height:14px;border-radius:50%}',
     '.legend.line i{width:20px;height:3px;border-radius:2px}','.legend li.mk i{width:3px;height:14px;border-radius:2px;margin:0 5.5px}',
-    '.stage{position:relative;width:100%;min-height:80px}',
+    '.stage{position:relative;width:100%;min-height:80px}','.fnote{margin:12px 0 0;font-size:12px;line-height:1.5;font-weight:500;color:' + C.soft + '}',
     '.stage.scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:6px}',
     'svg.chart{display:block;width:100%;height:auto;overflow:visible;font-family:var(--gwi-font,' + FONT + ');font-feature-settings:"lnum"}',
     'svg.chart text{font-family:var(--gwi-font,' + FONT + ');user-select:none}',
@@ -1120,7 +1121,7 @@
     return FONTS_READY;
   }
 
-  var ATTRS = ['type', 'data', 'src', 'title', 'subtitle', 'source', 'base', 'question', 'aspect', 'unit', 'highlight', 'decimals', 'height', 'max', 'normalize', 'animate', 'table', 'download', 'flags', 'questions', 'question-url', 'source-url', 'ranked', 'reference', 'nav', 'filename', 'labels', 'layout', 'columns', 'color', 'track-color', 'background', 'min-color', 'max-color'];
+  var ATTRS = ['type', 'data', 'src', 'title', 'subtitle', 'source', 'base', 'question', 'aspect', 'unit', 'highlight', 'decimals', 'height', 'max', 'normalize', 'animate', 'table', 'download', 'flags', 'questions', 'question-url', 'source-url', 'ranked', 'reference', 'nav', 'filename', 'footnote', 'labels', 'layout', 'columns', 'color', 'track-color', 'background', 'min-color', 'max-color'];
 
   var GwiChart = class extends HTMLElement {
     static get observedAttributes() { return ATTRS; }
@@ -1253,7 +1254,7 @@
         var res = BUILD[type](d, S); this._res = res; this._S = S;
         var pre = animate ? ' pre' : '';
         var SW = res.w || W; stage.classList.toggle('scroll', SW > W + 1);
-        stage.innerHTML = '<svg class="chart' + pre + '" width="' + SW + '" height="' + res.h + '" viewBox="0 0 ' + SW + ' ' + r1(res.h) + '"' + (SW > W + 1 ? ' style="width:' + SW + 'px"' : '') + ' role="img" aria-label="' + esc((a.title || res.aria) + '. ' + (a.subtitle || '')) + '">' + res.svg + '</svg>' +
+        stage.innerHTML = '<svg class="chart' + pre + '" width="' + SW + '" height="' + res.h + '" viewBox="0 0 ' + SW + ' ' + r1(res.h) + '"' + (SW > W + 1 ? ' style="width:' + SW + 'px"' : '') + ' role="img" aria-label="' + esc((a.title || res.aria) + '. ' + (a.subtitle || '')) + '">' + res.svg + '</svg>' + (a.footnote ? '<p class="fnote">' + esc(a.footnote) + '</p>' : '') +
           '<div class="tablewrap sr" data-table></div>';
         this._buildTable(d, S, type);
         var lg = res.legend;
