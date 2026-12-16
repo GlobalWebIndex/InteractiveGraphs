@@ -43,7 +43,7 @@ footer pre{background:#1E1B1A;color:#F9F7F6;padding:20px 24px;border-radius:12px
 .picker{display:flex;flex-wrap:wrap;gap:10px 20px;margin:28px 0 14px;font-size:13px}.picker label{display:flex;align-items:center;gap:8px;color:var(--muted)}.picker select{font:inherit;font-size:13px;color:#282523;background:#fff;border:1px solid #D4D0CE;border-radius:999px;padding:6px 12px}
 </style></head><body>
 <header><div class="eyebrow">V1.8.7 - GWI December 2026</div><h1>Interactive charts template</h1></header>
-<nav class="toc" aria-label="Chart types"><a href="#stat">Big number and tiles</a><a href="#bar-highlight">Bar, highlighted</a><a href="#bar-single">Bar, one series</a><a href="#bar-single-above">Bar, statement above</a><a href="#bar-marker">Bar, with marker</a><a href="#bar-grouped">Bar, grouped</a><a href="#column">Column</a><a href="#column-single">Column, one series</a><a href="#column-wide">Column, wide</a><a href="#line">Line</a><a href="#area">Area</a><a href="#stacked-area">Stacked area</a><a href="#stacked-bar">Stacked bar</a><a href="#stacked-column">Stacked column</a><a href="#heatmap">Heatmap</a><a href="#treemap">Treemap</a><a href="#treemap-square">Treemap, in order</a><a href="#sankey">Sankey</a><a href="#filter">Market filter</a><a href="#flags-bar">Flags, grouped bar</a><a href="#flags-heatmap">Flags, heatmap</a><a href="#flags-stacked-bar">Flags, stacked bar</a><a href="#scatter">Scatter plot</a><a href="#dot-plot">Dot plot</a><a href="#slope">Slope</a><a href="#half-donut">Half donut</a><a href="#inline-donut">Inline insight, half donut</a><a href="#inline-dots">Inline insight, dot matrix</a><a href="#stats">Big numbers</a><a href="#stat-bar">Big number bar</a><a href="#bar-ranked">Bar, ranked</a><a href="#bar-groups">Bar, in groups</a><a href="#bar-groups-above">Bar, in groups, statement above</a><a href="#carousel">Charts with arrows</a><a href="#carousel-selector">Charts with a selector</a><a href="#styling">Inline styling</a></nav>
+<nav class="toc" aria-label="Chart types"><a href="#stat">Big number and tiles</a><a href="#bar-highlight">Bar, highlighted</a><a href="#bar-single">Bar, one series</a><a href="#bar-single-above">Bar, statement above</a><a href="#bar-marker">Bar, with marker</a><a href="#bar-grouped">Bar, grouped</a><a href="#column">Column</a><a href="#column-single">Column, one series</a><a href="#column-wide">Column, wide</a><a href="#line">Line</a><a href="#area">Area</a><a href="#stacked-area">Stacked area</a><a href="#stacked-bar">Stacked bar</a><a href="#stacked-column">Stacked column</a><a href="#heatmap">Heatmap</a><a href="#treemap">Treemap</a><a href="#treemap-slices">Treemap slices</a><a href="#treemap-square">Treemap, in order</a><a href="#sankey">Sankey</a><a href="#filter">Market filter</a><a href="#flags-bar">Flags, grouped bar</a><a href="#flags-heatmap">Flags, heatmap</a><a href="#flags-stacked-bar">Flags, stacked bar</a><a href="#scatter">Scatter plot</a><a href="#dot-plot">Dot plot</a><a href="#slope">Slope</a><a href="#half-donut">Half donut</a><a href="#inline-donut">Inline insight, half donut</a><a href="#inline-dots">Inline insight, dot matrix</a><a href="#stats">Big numbers</a><a href="#stat-bar">Big number bar</a><a href="#bar-ranked">Bar, ranked</a><a href="#bar-groups">Bar, in groups</a><a href="#bar-groups-above">Bar, in groups, statement above</a><a href="#carousel">Charts with arrows</a><a href="#carousel-selector">Charts with a selector</a><a href="#styling">Inline styling</a></nav>
 <section class="howto" id="how-to"><h2>How to make a chart with Claude</h2>
 <ol>
 <li><b>Pick a chart.</b> Choose the type you want from the gallery below and note its name, for example "Bar, grouped" or "Slope".</li>
@@ -836,6 +836,43 @@ footer pre{background:#1E1B1A;color:#F9F7F6;padding:20px 24px;border-radius:12px
 &lt;/gwi-chart&gt;</code></pre></div></details></section>
 <section id="treemap"><div class="demo"><div class="eyebrow">Treemap</div><gwi-chart type="treemap" unit="%" title="Short-form video takes a third of media time" subtitle="This is a placeholder subtitle, please change accordingly" source="Illustrative data, not real GWI figures" base="Online adults 16 to 64" source-url="https://example.com/core" question="Q4. Which of the following do you use weekly?" question-url="https://example.com/q4"><script type="application/json">{"items": [{"name": "Short-form video", "value": 34}, {"name": "Social networks", "value": 22}, {"name": "Streaming", "value": 18}, {"name": "Messaging", "value": 14}, {"name": "Gaming", "value": 12}], "seriesName": "Share of time"}</script></gwi-chart></div>
 <details><summary>Embed code</summary><p class="note">Webflow: paste only the <code>&lt;gwi-chart&gt;</code> tag below into a Code Embed. Keep the data script inside it, but do not add a script that loads the component. The site already does that.</p><div class="code"><button class="copy" type="button">Copy</button><pre><code>&lt;gwi-chart type=&quot;treemap&quot; unit=&quot;%&quot;
+  title=&quot;This is the title, please change accordingly&quot;
+  subtitle=&quot;This is a placeholder subtitle, please change accordingly&quot;
+  source=&quot;GWI Core, Q2 2026&quot;
+  base=&quot;Online adults 16 to 64&quot;
+  source-url=&quot;https://example.com/core&quot;
+  question=&quot;Q4. Which of the following do you use weekly?&quot;
+  question-url=&quot;https://example.com/q4&quot;&gt;
+  &lt;script type=&quot;application/json&quot;&gt;
+  {
+    &quot;items&quot;: [
+      {
+        &quot;name&quot;: &quot;Short-form video&quot;,
+        &quot;value&quot;: 34
+      },
+      {
+        &quot;name&quot;: &quot;Social networks&quot;,
+        &quot;value&quot;: 22
+      },
+      {
+        &quot;name&quot;: &quot;Streaming&quot;,
+        &quot;value&quot;: 18
+      },
+      {
+        &quot;name&quot;: &quot;Messaging&quot;,
+        &quot;value&quot;: 14
+      },
+      {
+        &quot;name&quot;: &quot;Gaming&quot;,
+        &quot;value&quot;: 12
+      }
+    ],
+    &quot;seriesName&quot;: &quot;Share of time&quot;
+  }
+  &lt;/script&gt;
+&lt;/gwi-chart&gt;</code></pre></div></details></section>
+<section id="treemap-slices"><div class="demo"><div class="eyebrow">Treemap slices</div><gwi-chart type="treemap-slices" unit="%" title="Short-form video takes the biggest slice of media time" subtitle="This is a placeholder subtitle, please change accordingly" source="Illustrative data, not real GWI figures" base="Online adults 16 to 64" source-url="https://example.com/core" question="Q4. Which of the following do you use weekly?" question-url="https://example.com/q4"><script type="application/json">{"items": [{"name": "Short-form video", "value": 34}, {"name": "Social networks", "value": 22}, {"name": "Streaming", "value": 18}, {"name": "Messaging", "value": 14}, {"name": "Gaming", "value": 12}], "seriesName": "Share of time"}</script></gwi-chart></div>
+<details><summary>Embed code</summary><p class="note">Webflow: paste only the <code>&lt;gwi-chart&gt;</code> tag below into a Code Embed. Keep the data script inside it, but do not add a script that loads the component. The site already does that.</p><div class="code"><button class="copy" type="button">Copy</button><pre><code>&lt;gwi-chart type=&quot;treemap-slices&quot; unit=&quot;%&quot;
   title=&quot;This is the title, please change accordingly&quot;
   subtitle=&quot;This is a placeholder subtitle, please change accordingly&quot;
   source=&quot;GWI Core, Q2 2026&quot;

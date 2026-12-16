@@ -253,7 +253,7 @@
   }
   var INSIGHT = { 'inline-donut': 1, 'inline-dots': 1 }; /* Inline insights: a card with a big number and one animated visual, no title, key or buttons */
   var TYPES = { bar: 'bar', bars: 'bar', column: 'column', columns: 'column', line: 'line', lines: 'line', area: 'area',
-    'stacked-area': 'stacked-area', 'stacked-bar': 'stacked-bar', 'stacked-column': 'stacked-column', 'stacked-col': 'stacked-column', heatmap: 'heatmap', treemap: 'treemap', sankey: 'sankey', alluvial: 'sankey', scatter: 'scatter', 'dot-plot': 'dot-plot', dot: 'dot-plot', dumbbell: 'dot-plot', slope: 'slope', 'bar-marker': 'bar', 'bar-benchmark': 'bar', benchmark: 'bar',
+    'stacked-area': 'stacked-area', 'stacked-bar': 'stacked-bar', 'stacked-column': 'stacked-column', 'stacked-col': 'stacked-column', heatmap: 'heatmap', treemap: 'treemap', 'treemap-slices': 'treemap-slices', slices: 'treemap-slices', 'slice-treemap': 'treemap-slices', sankey: 'sankey', alluvial: 'sankey', scatter: 'scatter', 'dot-plot': 'dot-plot', dot: 'dot-plot', dumbbell: 'dot-plot', slope: 'slope', 'bar-marker': 'bar', 'bar-benchmark': 'bar', benchmark: 'bar',
     'half-donut': 'half-donut', donut: 'half-donut', 'inline-donut': 'inline-donut', 'donut-stat': 'inline-donut', 'half-donut-stat': 'inline-donut', 'donut-highlight': 'inline-donut', 'inline-dots': 'inline-dots', 'dot-matrix': 'inline-dots', 'inline-dot-matrix': 'inline-dots', 'dots': 'inline-dots', stat: 'stat', 'big-number': 'stat', stats: 'stats', 'big-numbers': 'stats', 'stat-bar': 'stat-bar', 'big-bar': 'stat-bar' };
 
   /* ---------- chart builders. Each returns { h, svg, tips, hover, legend:{items,align,pad,line}, aria } ---------- */
@@ -654,6 +654,27 @@
     return { h: H, svg: svg, tips: tips, legend: null, aria: 'Treemap' };
   }
 
+  function buildTreemapSlices(d, S) { /* full-width slices stacked top to bottom, each as tall as its value: name on the left, number on the right */
+    var W = S.W, A = S.anim, vals = d.series[0].values.map(function (v) { return Math.max(0, +v || 0); }), n = d.cats.length, gap = 5, tips = [], body = '', txt = '', rest = '';
+    var cols = S.raw && Array.isArray(S.raw.colors) ? S.raw.colors : null, top = S.pct ? Math.ceil(symH('top')) + (S.pctGap != null ? S.pctGap : 6) : 2;
+    var Hb = S.height > 0 ? Math.max(120, S.height - top - 4) : clamp(Math.round(W * 0.78), 300, 520), avail = Math.max(40, Hb - (n - 1) * gap), sum = vals.reduce(function (a, b) { return a + b; }, 0) || 1, minH = 34;
+    var hs = vals.map(function (v) { return v / sum * avail; }), small = hs.map(function (h) { return h < minH; }), nSmall = small.filter(Boolean).length;
+    if (nSmall && nSmall < n) { var restV = vals.reduce(function (a, v, i) { return a + (small[i] ? 0 : v); }, 0) || 1, restH = avail - nSmall * minH; hs = hs.map(function (h, i) { return small[i] ? minH : vals[i] / restV * restH; }); }
+    else if (nSmall) hs = hs.map(function () { return avail / n; });
+    var y = top, pad = 20, vfs = 24, fs = 15;
+    d.cats.forEach(function (name, i) {
+      var h = hs[i], c = cols && cols[i] ? cols[i] : C.pink, tc = /^#[0-9a-f]{6}$/i.test(c) ? (contrastOnWhite(c) < 3 ? C.ink100 : C.white) : textOn(c), ti = tips.length, dl = i * 0.08, lab = S.vs(vals[i]), op = A ? ' opacity="0"' : '', kid = A ? an('opacity', 0, 1, dl, 0.6) : '';
+      tips.push({ t: name, rows: [{ c: c, n: d.series[0].name, v: S.vf(vals[i]) }] });
+      var vw = Math.ceil(tw(lab, vfs, 500)), lines = wrapText(name, W - pad * 2 - vw - 16, fs, 600, h > 70 ? 2 : 1), cy = y + h / 2;
+      body += Rc('data-m="' + ti + '" data-s="' + i + '" x="0" y="' + r1(y) + '" width="' + r1(W) + '" height="' + r1(h) + '" rx="' + RAD + '" fill="' + c + '"' + op + ' data-notip="1"' + mark('', ti, name + ': ' + S.vf(vals[i])), kid);
+      lines.forEach(function (ln, li) { txt += T(pad, cy - (lines.length - 1) * 9 + li * 18 + 5, ln, { size: fs, w: 600, fill: tc, attrs: ' data-m="' + ti + '" pointer-events="none"' + op, kids: kid }); });
+      txt += T(W - pad, cy + 8, lab, { size: vfs, w: 500, fill: tc, a: 'end', attrs: ' data-m="' + ti + '" pointer-events="none"' + op, kids: kid });
+      y += h + gap;
+    });
+    if (S.pct) rest += sym('top', W - pad - Math.max.apply(null, vals.map(function (v) { return tw(S.vs(v), vfs, 500); })) / 2, symH('top') / 2);
+    return { h: y - gap + 4, svg: body + txt + rest, tips: tips, legend: null, aria: 'Treemap slices' };
+  }
+
   function sectorPath(P, R, r, A, B, rc) { /* an annular sector with softly rounded corners. A is the start angle, B the end angle, both in radians */
     var wid = A - B, c = Math.max(0, Math.min(rc, (R - r) / 3, wid * r * 0.4)), dO = c / R, dI = c / r;
     function pt(rad, t) { var p = P(rad, t); return r1(p[0]) + ' ' + r1(p[1]); }
@@ -956,7 +977,7 @@
     return { h: H, w: W, svg: svg, tips: tips, legend: null, aria: 'Slope chart' };
   }
 
-  var BUILD = { bar: buildBar, column: buildColumn, 'stacked-bar': buildStackedBar, 'stacked-column': buildStackedColumn, line: buildLine, area: buildArea, 'stacked-area': buildStackedArea, heatmap: buildHeatmap, treemap: buildTreemap, sankey: buildSankey, scatter: buildScatter, 'dot-plot': buildDotPlot, slope: buildSlope, 'half-donut': buildDonut, 'inline-donut': buildInlineDonut, 'inline-dots': buildInlineDots };
+  var BUILD = { bar: buildBar, column: buildColumn, 'stacked-bar': buildStackedBar, 'stacked-column': buildStackedColumn, line: buildLine, area: buildArea, 'stacked-area': buildStackedArea, heatmap: buildHeatmap, treemap: buildTreemap, 'treemap-slices': buildTreemapSlices, sankey: buildSankey, scatter: buildScatter, 'dot-plot': buildDotPlot, slope: buildSlope, 'half-donut': buildDonut, 'inline-donut': buildInlineDonut, 'inline-dots': buildInlineDots };
 
   /* ---------- big number + tiles (HTML, not SVG) ---------- */
   function countUp(el, text) {
@@ -1225,7 +1246,7 @@
     _render(isResize) {
       var self = this, type = TYPES[(this.getAttribute('type') || '').toLowerCase()];
       if (!this._data) { if (!this.getAttribute('src')) { this._renderShell(); this._q('.stage').innerHTML = '<div class="msg">No data yet. Add a src URL, a data attribute or a &lt;script type="application/json"&gt; child, or set the data property.</div>'; } return; }
-      if (!type) { this._fail('Unknown chart type "' + this.getAttribute('type') + '". Use: bar, bar-marker, column, line, area, stacked-area, stacked-bar, stacked-column, heatmap, treemap, sankey, scatter, dot-plot, slope, half-donut, inline-donut, inline-dots, stat, stats or stat-bar.'); return; }
+      if (!type) { this._fail('Unknown chart type "' + this.getAttribute('type') + '". Use: bar, bar-marker, column, line, area, stacked-area, stacked-bar, stacked-column, heatmap, treemap, treemap-slices, sankey, scatter, dot-plot, slope, half-donut, inline-donut, inline-dots, stat, stats or stat-bar.'); return; }
       fontsReady().then(function () { self._draw(type, !!isResize); });
     }
     _tok(root) { /* point the colours and corner radius drawn into the SVG / inline styles at their custom properties */
@@ -1453,7 +1474,7 @@
       if (type === 'scatter') { var sc = d.sc, g = sc.groups.length > 1; return { head: ['Name', sc.xLabel || 'X', sc.yLabel || 'Y'].concat(g ? ['Group'] : []), rows: sc.pts.map(function (p) { return [p.name, S.fmtN(p.x), S.fmtN(p.y)].concat(g ? [p.g] : []); }), raw: sc.pts.map(function (p) { return [p.name, p.x, p.y].concat(g ? [p.g] : []); }) }; }
       if (type === 'sankey') { var lk = d.sk.links, nn = d.sk.nodes; return { head: ['Source', 'Target', 'Value'], rows: lk.map(function (l) { return [nn[l.s].name, nn[l.t].name, S.vf(l.v)]; }), raw: lk.map(function (l) { return [nn[l.s].name, nn[l.t].name, l.v]; }) }; }
       if (d.groups) return { head: ['Group', (S.raw && S.raw.categoryLabel) || 'Statement', d.series[0].name], rows: d.cats.map(function (c, i) { return [d.groups[d.grp[i]].name, c, S.vf(d.series[0].values[i])]; }), raw: d.cats.map(function (c, i) { return [d.groups[d.grp[i]].name, c, d.series[0].values[i]]; }) };
-      if (type === 'treemap' || type === 'half-donut') return { head: ['Name', d.series[0].name], rows: d.cats.map(function (c, i) { return [c, S.vf(d.series[0].values[i])]; }), raw: d.cats.map(function (c, i) { return [c, d.series[0].values[i]]; }) };
+      if (type === 'treemap' || type === 'treemap-slices' || type === 'half-donut') return { head: ['Name', d.series[0].name], rows: d.cats.map(function (c, i) { return [c, S.vf(d.series[0].values[i])]; }), raw: d.cats.map(function (c, i) { return [c, d.series[0].values[i]]; }) };
       return { head: [(S.raw && S.raw.categoryLabel) || ''].concat(d.series.map(function (s) { return s.name; })), rows: d.cats.map(function (c, i) { return [c].concat(d.series.map(function (s) { return S.vf(s.values[i]); })); }), raw: d.cats.map(function (c, i) { return [c].concat(d.series.map(function (s) { return s.values[i]; })); }) };
     }
     _buildTable(d, S, type) { this._putTable(this._rows(d, S, type)); }
@@ -1631,7 +1652,7 @@
   window.GwiChart = window.GwiChart || {};
   window.GwiChart.version = '1.7.0';
   window.GwiChart.cssVars = VARNAMES.slice();
-  window.GwiChart.types = ['bar', 'bar-marker', 'column', 'line', 'area', 'stacked-area', 'stacked-bar', 'stacked-column', 'heatmap', 'treemap', 'sankey', 'scatter', 'dot-plot', 'slope', 'half-donut', 'inline-donut', 'inline-dots', 'stat', 'stats', 'stat-bar'];
+  window.GwiChart.types = ['bar', 'bar-marker', 'column', 'line', 'area', 'stacked-area', 'stacked-bar', 'stacked-column', 'heatmap', 'treemap', 'treemap-slices', 'sankey', 'scatter', 'dot-plot', 'slope', 'half-donut', 'inline-donut', 'inline-dots', 'stat', 'stats', 'stat-bar'];
   fontCSS();
   customElements.define('gwi-chart', GwiChart);
   if (!customElements.get('gwi-chart-carousel')) customElements.define('gwi-chart-carousel', GwiCarousel);

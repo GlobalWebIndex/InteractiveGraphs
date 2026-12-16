@@ -17,6 +17,7 @@
     { "type": "stacked-column", "use": "Parts of a whole, vertical", "data": "categories, series", "deckTemplate": null, "static": "Same rules as the stacked bar template, turned to columns. Print values in the segments that fit." },
     { "type": "heatmap", "use": "Spotting patterns", "data": "categories (rows), series (columns)", "deckTemplate": "Spot patterns with a heatmap" },
     { "type": "treemap", "use": "Size and share", "data": "items", "deckTemplate": "Show size with a treemap" },
+    { "type": "treemap-slices", "use": "Size and share, as full-width slices", "data": "items", "deckTemplate": null, "static": "Full-width slices stacked top to bottom, each as tall as its value, name on the left, number on the right, Pink 80 by default. Print every value." },
     { "type": "half-donut", "use": "Share of a whole", "data": "items", "deckTemplate": "Show share with a half donut" },
     { "type": "sankey", "use": "Flows between stages", "data": "links, optional stages", "deckTemplate": null, "static": "Show every value on the ribbons (no hover in a static chart). Columns come from the flows." },
     { "type": "scatter", "use": "Two measures against each other", "data": "points (name,x,y,group), xLabel, yLabel", "deckTemplate": null, "static": "Label every dot, names must not overlap. Group colours follow series order." },
