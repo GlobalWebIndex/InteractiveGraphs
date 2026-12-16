@@ -663,17 +663,17 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     var hs = vals.map(function (v) { return v / sum * avail; }), small = hs.map(function (h) { return h < minH; }), nSmall = small.filter(Boolean).length;
     if (nSmall && nSmall < n) { var restV = vals.reduce(function (a, v, i) { return a + (small[i] ? 0 : v); }, 0) || 1, restH = avail - nSmall * minH; hs = hs.map(function (h, i) { return small[i] ? minH : vals[i] / restV * restH; }); }
     else if (nSmall) hs = hs.map(function () { return avail / n; });
-    var y = top, pad = 20, vfs = 24, fs = 15;
+    var y = top, pad = 20, vfs = 15, fs = 15;
     d.cats.forEach(function (name, i) {
       var h = hs[i], c = cols && cols[i] ? cols[i] : C.pink, tc = /^#[0-9a-f]{6}$/i.test(c) ? (contrastOnWhite(c) < 3 ? C.ink100 : C.white) : textOn(c), ti = tips.length, dl = i * 0.08, lab = S.vs(vals[i]), op = A ? ' opacity="0"' : '', kid = A ? an('opacity', 0, 1, dl, 0.6) : '';
       tips.push({ t: name, rows: [{ c: c, n: d.series[0].name, v: S.vf(vals[i]) }] });
-      var vw = Math.ceil(tw(lab, vfs, 500)), lines = wrapText(name, W - pad * 2 - vw - 16, fs, 600, h > 70 ? 2 : 1), cy = y + h / 2;
+      var vw = Math.ceil(tw(lab, vfs, 700)), lines = wrapText(name, W - pad * 2 - vw - 16, fs, 600, h > 70 ? 2 : 1), cy = y + h / 2;
       body += Rc('data-m="' + ti + '" data-s="' + i + '" x="0" y="' + r1(y) + '" width="' + r1(W) + '" height="' + r1(h) + '" rx="' + RAD + '" fill="' + c + '"' + op + ' data-notip="1"' + mark('', ti, name + ': ' + S.vf(vals[i])), kid);
       lines.forEach(function (ln, li) { txt += T(pad, cy - (lines.length - 1) * 9 + li * 18 + 5, ln, { size: fs, w: 600, fill: tc, attrs: ' data-m="' + ti + '" pointer-events="none"' + op, kids: kid }); });
-      txt += T(W - pad, cy + 8, lab, { size: vfs, w: 500, fill: tc, a: 'end', attrs: ' data-m="' + ti + '" pointer-events="none"' + op, kids: kid });
+      txt += T(W - pad, cy + 5, lab, { size: vfs, w: 700, fill: tc, a: 'end', attrs: ' data-m="' + ti + '" pointer-events="none"' + op, kids: kid });
       y += h + gap;
     });
-    if (S.pct) rest += sym('top', W - pad - Math.max.apply(null, vals.map(function (v) { return tw(S.vs(v), vfs, 500); })) / 2, symH('top') / 2);
+    if (S.pct) rest += sym('top', W - pad - Math.max.apply(null, vals.map(function (v) { return tw(S.vs(v), vfs, 700); })) / 2, symH('top') / 2);
     return { h: y - gap + 4, svg: body + txt + rest, tips: tips, legend: null, aria: 'Treemap slices' };
   }
 
