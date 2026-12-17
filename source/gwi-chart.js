@@ -269,7 +269,7 @@
     S.highlight = a.highlight; S.flags = el.hasAttribute('flags') && el.getAttribute('flags') !== 'false';
     S.dsColor = el.getAttribute('color'); S.dsTrack = el.getAttribute('track-color'); S.heatMin = el.getAttribute('min-color'); S.heatMax = el.getAttribute('max-color'); /* heatmap: colour of the lowest and highest cell, design system token names */ /* donut-stat: design system token names */
     S.normalize = a.normalize !== 'false';
-    S.max = a.max ? +a.max : 0;
+    S.max = a.max ? +a.max : 0; S.min = a.min != null && a.min !== '' && !isNaN(+a.min) ? +a.min : null; /* heatmap: min and max set the ends of the colour scale and the key, for example min="0" max="40" */
     S.ranked = el.hasAttribute('ranked') && el.getAttribute('ranked') !== 'false'; /* pink numbered circles beside the rows of a bar chart */
     S.refAttr = a.reference; /* a dotted reference line on a bar chart: reference='{"value":50,"label":"Majority"}' */
     S.lblW = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-label-width')) || 0; /* --gwi-label-width: 45 (percent of the chart width the bar labels may use, 20 to 60) */
@@ -604,22 +604,36 @@
   function rampAt(t) { t = clamp(t, 0, 1) * (MAG.length - 1); var i = Math.min(MAG.length - 2, Math.floor(t)); return hexMix(MAG[i], MAG[i + 1], t - i); }
 
   function buildHeatmap(d, S) {
-    var W = S.W, nr = d.cats.length, nc = d.series.length, fs = 15, tips = [], svg = '', all = [], A = S.anim;
+    var W = S.W, nr = d.cats.length, nc = d.series.length, fs = 15, hfs = 13, tips = [], svg = '', all = [], A = S.anim;
     d.series.forEach(function (s) { all = all.concat(s.values); });
-    var mx = Math.max.apply(null, all), mn = Math.min.apply(null, all), span = (mx - mn) || 1;
+    var mx = S.max || Math.max.apply(null, all), mn = S.min != null ? S.min : Math.min.apply(null, all), span = (mx - mn) || 1;
     var hMin = S.heatMin ? tokColor(S.heatMin, null) : null, hMax = S.heatMax ? tokColor(S.heatMax, null) : null, hCustom = !!(hMin || hMax); /* min-color / max-color: the two ends of the scale, default is the pink ramp */
     if (hCustom) { hMin = hMin || MAG[0]; hMax = hMax || MAG[8]; }
-    var minCell = 44; d.series.forEach(function (s) { s.name.split(/\s+/).forEach(function (wd) { minCell = Math.max(minCell, Math.ceil(tw(wd, 13, 600)) + 12); }); });
-    var rl0 = 0; d.cats.forEach(function (c) { rl0 = Math.max(rl0, tw(c, fs, 500) + (S.flags && flagUri(c) ? FLAGW : 0)); }); rl0 = Math.min(Math.ceil(rl0) + 4, W * 0.24);
-    var needN = Math.ceil(rl0 + 18 + nc * minCell);
+    /* the columns shrink to fit the width: smaller text and words that break at hyphens, so a phone never needs a sideways scroll. Only when even the smallest setting does not fit does the chart scroll. */
+    var HFIT = [[13, 15, 0.24], [12, 14, 0.26], [11, 13, 0.30], [10, 13, 0.30]], minCell, rl0, needN, hi, hparts = function (name, f) { var out = []; name.split(/\s+/).forEach(function (wd, wi) { wd.split(/(?<=-)/).forEach(function (pt, pi) { out.push({ t: pt, sp: pi === 0 && wi > 0 }); }); }); return out; };
+    for (hi = 0; hi < HFIT.length; hi++) {
+      hfs = HFIT[hi][0]; fs = HFIT[hi][1];
+      minCell = 44; d.series.forEach(function (s) { hparts(s.name).forEach(function (pt) { minCell = Math.max(minCell, Math.ceil(tw(pt.t, hfs, 600)) + (hi === 0 ? 12 : 4)); }); });
+      rl0 = 0; d.cats.forEach(function (c) { rl0 = Math.max(rl0, tw(c, fs, 500) + (S.flags && flagUri(c) ? FLAGW : 0)); }); rl0 = Math.min(Math.ceil(rl0) + 4, W * HFIT[hi][2]);
+      needN = Math.ceil(rl0 + 18 + nc * minCell);
+      if (needN <= W) break;
+    }
+    if (hi === HFIT.length) {
+      hi = HFIT.length - 1;
+      var cw = (W - 18 - rl0) / nc, ww = 0;
+      d.series.forEach(function (s) { hparts(s.name).forEach(function (pt) { ww = Math.max(ww, tw(pt.t, 10, 600)); }); });
+      var sf = Math.floor(10 * (cw - 4) / ww);
+      if (sf < 7) { rl0 = Math.min(rl0, Math.ceil(W * 0.25)); cw = (W - 18 - rl0) / nc; sf = Math.floor(10 * (cw - 4) / ww); } /* very narrow: the row labels give up some width and get an ellipsis */
+      if (sf >= 7) { hfs = sf; minCell = Math.floor(cw); needN = W; }
+    }
     if (W < needN && !S.noMin) return buildHeatmap(d, Object.assign({}, S, { W: needN, noMin: true, targetH: S.targetH ? S.targetH * needN / W : 0 }));
-    var rlw = rl0, cx0 = rlw + 18, cellW = Math.max(minCell, (W - cx0) / nc), hdrH = 34, gap = 4, cellH = 44;
+    var rlw = rl0, cx0 = rlw + 18, cellW = Math.max(minCell, (W - cx0) / nc), hdrH = 34, gap = 4, cellH = 44, hlines = d.series.map(function (sr) { var parts = hparts(sr.name), ls = [], cur = '', maxW = cellW - (hi === 0 ? 8 : 4); parts.forEach(function (pt) { var tryS = cur ? cur + (pt.sp ? ' ' : '') + pt.t : pt.t; if (cur && tw(tryS, hfs, 600) > maxW) { ls.push(cur); cur = pt.t; } else cur = tryS; }); if (cur) ls.push(cur); return ls; }), maxHL = Math.max.apply(null, hlines.map(function (l) { return l.length; })); if (maxHL > 2) hdrH = hfs + 1 + (maxHL - 1) * (hfs + 3) + 21;
     if (S.targetH) { var avail = S.targetH - hdrH; cellH = clamp((avail + gap) / nr - gap, 44, Math.max(44, cellW * 1.25)); }
     var hd = '', cells = '';
-    d.series.forEach(function (s, j) { var hl = wrapText(s.name, cellW - 8, 13, 600, 2), hx = cx0 + j * cellW + (cellW - gap) / 2, hf = S.flags && hl.length === 1 ? flagUri(s.name) : null; hl.forEach(function (ln, li) { if (hf) { var htot = FLAGW + tw(ln, 13, 600), hs = hx - htot / 2; hd += flagImg(hf, hs, 9) + T(hs + FLAGW, 13, ln, { size: 13, w: 600 }); } else hd += T(hx, 13 - (hl.length - 1) * 8 + li * 16, ln, { size: 13, w: 600, a: 'middle' }); }); });
+    d.series.forEach(function (s, j) { var hl = hlines[j], hx = cx0 + j * cellW + (cellW - gap) / 2, hf = S.flags && hl.length === 1 ? flagUri(s.name) : null, hb = hl.length === 1 ? 13 : (hl.length === 2 && hdrH === 34 && hi === 0 ? 5 : hfs + 1), lh = hi === 0 ? 16 : hfs + 3; hl.forEach(function (ln, li) { if (hf) { var htot = FLAGW + tw(ln, hfs, 600), hs = hx - htot / 2; hd += flagImg(hf, hs, 9) + T(hs + FLAGW, 13, ln, { size: hfs, w: 600 }); } else hd += T(hx, hb + li * lh, ln, { size: hfs, w: 600, a: 'middle' }); }); });
     d.cats.forEach(function (cat, i) {
       var y = hdrH + i * (cellH + gap);
-      var rf = S.flags ? flagUri(cat) : null; hd += flagImg(rf, 0, y + cellH / 2) + T(rf ? FLAGW : 0, y + cellH / 2 + 5, wrapText(cat, rlw - (rf ? FLAGW : 0), fs, 500, 1)[0], { size: fs });
+      var rf = S.flags ? flagUri(cat) : null; hd += flagImg(rf, 0, y + cellH / 2) + T(rf ? FLAGW : 0, y + cellH / 2 + 5, (function (t, mw) { if (tw(t, fs, 500) <= mw) return t; while (t.length > 1 && tw(t + '…', fs, 500) > mw) t = t.slice(0, -1); return t + '…'; })(wrapText(cat, rlw - (rf ? FLAGW : 0), fs, 500, 1)[0], rlw - (rf ? FLAGW : 0)), { size: fs });
       d.series.forEach(function (s, j) {
         var v = s.values[i], t = (v - mn) / span, fill = hCustom ? hexMix(hMin, hMax, clamp(t, 0, 1)) : rampAt(t), ti = tips.length, x = cx0 + j * cellW, dl = (i + j) * 0.06, lab = S.vf(v);
         tips.push({ t: cat, rows: [{ c: fill, n: s.name, v: lab }], s: j });
@@ -1161,7 +1175,7 @@
     return FONTS_READY;
   }
 
-  var ATTRS = ['type', 'data', 'src', 'title', 'subtitle', 'source', 'base', 'question', 'aspect', 'unit', 'highlight', 'decimals', 'height', 'max', 'normalize', 'animate', 'table', 'download', 'flags', 'questions', 'question-url', 'source-url', 'ranked', 'reference', 'nav', 'filename', 'footnote', 'labels', 'layout', 'columns', 'color', 'track-color', 'background', 'min-color', 'max-color'];
+  var ATTRS = ['type', 'data', 'src', 'title', 'subtitle', 'source', 'base', 'question', 'aspect', 'unit', 'highlight', 'decimals', 'height', 'max', 'normalize', 'animate', 'table', 'download', 'flags', 'questions', 'question-url', 'source-url', 'ranked', 'reference', 'nav', 'filename', 'footnote', 'labels', 'layout', 'columns', 'color', 'track-color', 'background', 'min-color', 'max-color', 'min'];
 
   var GwiChart = class extends HTMLElement {
     static get observedAttributes() { return ATTRS; }

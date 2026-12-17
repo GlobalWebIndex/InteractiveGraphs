@@ -26,10 +26,10 @@ It works in any HTML page or CMS, and its styles are sealed inside the tag so th
 Add this once to the site-wide footer code, not to every page or chart:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.9.2/gwi-chart.standalone.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.9.3/gwi-chart.standalone.js"></script>
 ```
 
-`@1.9.2` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
+`@1.9.3` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
 
 ## Making a chart with Claude
 
@@ -237,6 +237,7 @@ Each view holds the data for that chart type, in the same format as without a fi
 | `color` | Inline insights: the highlighted part, as a design system token path from `tokens/color.json`, for example `color="lime.40"`, `color="pink.80"`, `color="dataviz.pink_deep"` (`color.` in front is fine). A hex that is not a token logs a warning. A light colour (lime, light pinks, grey) keeps the number and rule in ink so they stay readable. Default `pink.100` |
 | `track-color` | Inline insights: the rest of the donut, same token names. Default `neutral.40` |
 | `min-color`, `max-color` | Heatmap: the colour of the lowest and highest cell, as design system token paths, for example `min-color="lime.20" max-color="lime.50"`. Cells and the key gradient blend between the two, and cell text switches between dark and white for contrast. Leave both out for the default pink ramp. Set only one and the other end keeps its pink default |
+| `min`, `max` | Heatmap: the values at the two ends of the colour scale and the key, for example `min="0" max="40"` gives a key of 0%, 20%, 40%. Without them the scale runs from the lowest to the highest value in the data | data range |
 | `background` | Inline insights: the card colour, as a design system token path, for example `background="neutral.20"`. Default `neutral.30` |
 | `highlight` | Bars and columns, one series only. A category name or index becomes pink, the rest grey |
 | `decimals` | Fixed decimals for every number. Default is none for whole numbers and one otherwise |
