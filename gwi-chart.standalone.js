@@ -1022,7 +1022,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     ':host([data-inline]) .wrap{background:var(--gwi-inline-bg,' + C.grid + ');border-radius:var(--gwi-inline-radius,12px);padding:var(--gwi-inline-pad,32px 28px);overflow:hidden}',
     ':host([data-inline]) .head,:host([data-inline]) .keyrow,:host([data-inline]) .foot{display:none!important}',
     '.head{margin:0 0 var(--gwi-head-gap,40px)}','.head:has(+ .keyrow.on){margin-bottom:24px}',
-    '.title{font-family:var(--gwi-font,' + FONT + ');font-weight:var(--gwi-title-weight,400);font-size:var(--gwi-title-size,18px);line-height:1.12;letter-spacing:-0.012em;margin:0;color:' + C.ink + ';text-wrap:balance}',
+    '.title{font-family:var(--gwi-font,' + FONT + ');font-weight:var(--gwi-title-weight,400);font-size:var(--gwi-title-size,24px);line-height:1.12;letter-spacing:-0.012em;margin:0;color:' + C.ink + ';text-wrap:balance}',
     '.sub{margin:10px 0 0;font-size:var(--gwi-sub-size,16px);font-weight:400;color:' + C.muted + ';max-width:60ch;text-wrap:pretty}',
     '.legend{display:flex;flex-wrap:wrap;gap:8px ' + KEYGAP + 'px;margin:0;padding:0;list-style:none;font-size:14px;font-weight:500;flex:1 1 auto;min-width:0}',
     '.legend.end{justify-content:flex-start}',

@@ -26,10 +26,10 @@ It works in any HTML page or CMS, and its styles are sealed inside the tag so th
 Add this once to the site-wide footer code, not to every page or chart:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.9.0/gwi-chart.standalone.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/GlobalWebIndex/InteractiveGraphs@1.9.1/gwi-chart.standalone.js"></script>
 ```
 
-`@1.9.0` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
+`@1.9.1` is a git tag. To roll out a new version, push the change, create a new tag (for example `1.7.1`) and change the number in that one line. Each chart is then a short `<gwi-chart>` tag in a code embed.
 
 ## Making a chart with Claude
 
@@ -300,7 +300,7 @@ All are optional. Nothing changes if you set none.
 | `--gwi-bar-height` | Thickness of bars in single-series bar charts (a number with px) | 16px |
 | `--gwi-font` | Font for all UI text. Use one with metrics close to Instrument Sans, labels are measured with the default | Instrument Sans |
 | `--gwi-number-font` | Big-number font | Ovo |
-| `--gwi-title-size`, `--gwi-title-weight`, `--gwi-sub-size` | Title and subtitle | 18px, 400, 16px |
+| `--gwi-title-size`, `--gwi-title-weight`, `--gwi-sub-size` | Title and subtitle | 24px, 400, 16px |
 | `--gwi-value` | Colour of the numbers on bars and columns (default: the colour of their bar) | bar colour |
 | `--gwi-dot-stroke` | Outline around the dots on line and slope charts (`transparent` removes it) | `#fff` |
 | `--gwi-stat-size`, `--gwi-stat-label-size` | Big numbers and their statements (stats, stat-bar, stat) | responsive |
