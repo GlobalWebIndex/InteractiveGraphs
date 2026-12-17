@@ -149,7 +149,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     }
     sub.style.maxWidth = '';
   }
-  function labelFill(c) { c = c === C.grey ? C.muted : c; return 'var(--gwi-value,' + tokText(c) + ')'; } /* grey bars get readable grey numbers */
+  function labelFill(c, k) { c = c === C.grey ? C.muted : c; var f = 'var(--gwi-value,' + tokText(c) + ')'; return k == null ? f : 'var(--gwi-value-' + (k + 1) + ',' + f + ')'; } /* --gwi-value-1 to -6 colour the numbers of series 1 to 6, --gwi-value all of them */ /* grey bars get readable grey numbers */
   function textOn(c) { return DARK_ON[c] ? C.ink100 : C.white; }
   function nice(max, pct) {
     if (pct && max > 50 && max <= 100) return { max: 100, step: 25 };
@@ -347,7 +347,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
         fills += '<rect x="' + r1(x0) + '" y="' + r1(y) + '" width="' + r1(trackW) + '" height="' + bh + '" rx="' + rx + '" style="fill:var(--gwi-track,' + C.bar + ')"/>';
         fills += Rc('data-m="' + ti + '" data-s="' + k + '" x="' + r1(x0) + '" y="' + r1(y) + '" width="' + (A ? 0 : r1(L)) + '" height="' + bh + '" rx="' + rx + '" fill="' + c + '"', A ? an('width', 0, r1(L), dl) : '');
         if (mkS && isFinite(mv)) fills += '<rect class="mk" x="' + r1(x0 + clamp(mv / dom, 0, 1) * trackW - 1.5) + '" y="' + r1(y) + '" width="3" height="' + bh + '" rx="1.5" fill="' + C.ink + '" pointer-events="none"/>'; /* the benchmark: a 3px line the height of the bar */
-        vals += T(W, y + bh / 2 + vfs / 3, S.vs(v), { size: vfs, w: 700, a: 'end', fill: labelFill(c), attrs: ' data-m="' + ti + '" data-s="' + k + '" data-cv="' + v + '" data-delay="' + dl + '"' });
+        vals += T(W, y + bh / 2 + vfs / 3, S.vs(v), { size: vfs, w: 700, a: 'end', fill: labelFill(c, k), attrs: ' data-m="' + ti + '" data-s="' + k + '" data-cv="' + v + '" data-delay="' + dl + '"' });
         rest += '<rect class="hit" x="0" y="' + r1(y - gp / 2) + '" width="' + W + '" height="' + (bh + gp) + '" fill="transparent"' + mark(' data-s="' + k + '"', ti, cat + ', ' + d.series[k].name + ': ' + S.vf(v)) + '/>';
       }
     });
@@ -381,7 +381,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
       tips.push({ t: it.n, rows: [{ c: c, n: d.groups[it.g].name, v: S.vf(it.v) }], s: it.g });
       fills += '<rect x="' + r1(x0) + '" y="' + r1(by) + '" width="' + r1(trackW) + '" height="' + bh + '" rx="' + rx + '" style="fill:var(--gwi-track,' + C.bar + ')"/>';
       fills += Rc('data-m="' + ti + '" data-s="' + it.g + '" x="' + r1(x0) + '" y="' + r1(by) + '" width="' + (A ? 0 : r1(L)) + '" height="' + bh + '" rx="' + rx + '" fill="' + c + '"', A ? an('width', 0, r1(L), dl) : '');
-      vals += T(W, by + bh / 2 + vfs / 3, S.vs(it.v), { size: vfs, w: 700, a: 'end', fill: labelFill(c), attrs: ' data-m="' + ti + '" data-s="' + it.g + '" data-cv="' + it.v + '" data-delay="' + dl + '"' });
+      vals += T(W, by + bh / 2 + vfs / 3, S.vs(it.v), { size: vfs, w: 700, a: 'end', fill: labelFill(c, it.g), attrs: ' data-m="' + ti + '" data-s="' + it.g + '" data-cv="' + it.v + '" data-delay="' + dl + '"' });
       rest += '<rect class="hit" x="0" y="' + r1(y) + '" width="' + W + '" height="' + rowH + '" fill="transparent"' + mark(' data-s="' + it.g + '"', ti, it.n + ', ' + d.groups[it.g].name + ': ' + S.vf(it.v)) + '/>';
     });
     var H = endY + 4;
@@ -413,7 +413,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
         tips.push({ t: cat, rows: [{ c: c, n: d.series[k].name, v: S.vf(v) }], s: k });
         fills += '<rect x="' + r1(x) + '" y="' + ty + '" width="' + cw + '" height="' + r1(Hp) + '" rx="' + rx + '" style="fill:var(--gwi-track,' + C.bar + ')"/>';
         fills += Rc('data-m="' + ti + '" data-s="' + k + '" x="' + r1(x) + '" y="' + r1(A ? ty + Hp : yF) + '" width="' + cw + '" height="' + (A ? 0 : r1(h)) + '" rx="' + rx + '" fill="' + c + '"', A ? an('y', r1(ty + Hp), r1(yF), dl) + an('height', 0, r1(h), dl) : '');
-        vals += T(x + cw / 2, 18, S.vs(v), { size: nfs, w: 700, a: 'middle', fill: labelFill(c), attrs: ' data-m="' + ti + '" data-s="' + k + '" data-cv="' + v + '" data-delay="' + dl + '"' });
+        vals += T(x + cw / 2, 18, S.vs(v), { size: nfs, w: 700, a: 'middle', fill: labelFill(c, k), attrs: ' data-m="' + ti + '" data-s="' + k + '" data-cv="' + v + '" data-delay="' + dl + '"' });
         rest += '<rect class="hit" x="' + r1(x - cg / 2) + '" y="0" width="' + (cw + cg) + '" height="' + r1(ty + Hp) + '" fill="transparent"' + mark(' data-s="' + k + '"', ti, cat + ', ' + d.series[k].name + ': ' + S.vf(v)) + '/>';
       }
       lines[i].forEach(function (ln, li) { rest += T(gx + gw / 2, labTop + li * 18, ln, { size: 14, w: 500, a: 'middle' }); });
@@ -1010,7 +1010,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
    * The stylesheet reads the variables directly. For colours drawn into the SVG, _tok() points each token colour at its variable. */
   var TOKS = [[C.pink, '--gwi-pink'], [C.lime, '--gwi-lime'], [C.deep, '--gwi-deep'], [C.dlime, '--gwi-dlime'], [C.orange, '--gwi-orange'], [C.dorange, '--gwi-dorange'], [C.ink, '--gwi-ink'], [C.ink100, '--gwi-ink-strong'], [C.muted, '--gwi-muted'], [C.soft, '--gwi-soft'], [C.grid, '--gwi-grid'], [C.track, '--gwi-track'], [C.axis, '--gwi-axis'], [C.grey, '--gwi-grey']];
   MAG.forEach(function (h, i) { if (i !== 6) TOKS.push([h, '--gwi-ramp-' + (i + 1)]); }); /* step 7 of the ramp is the brand pink */
-  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-pct-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height', '--gwi-value', '--gwi-dot-stroke'];
+  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-pct-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height', '--gwi-value', '--gwi-value-1', '--gwi-value-2', '--gwi-value-3', '--gwi-value-4', '--gwi-value-5', '--gwi-value-6', '--gwi-dot-stroke'];
   TOKS.forEach(function (t) { TOKMAP[t[0].toUpperCase()] = t[1]; VARNAMES.push(t[1]); });
   var TOKRE = /(?<![,\w])#[0-9a-fA-F]{6}\b/g;
   function tokText(t) { return t.replace(TOKRE, function (h) { var v = TOKMAP[h.toUpperCase()]; return v ? 'var(' + v + ',' + h + ')' : h; }); }
@@ -1022,7 +1022,7 @@ window.GwiChart.flags = window.GwiChart.flags || {"Albania":"<svg width=\"25\" h
     ':host([data-inline]) .wrap{background:var(--gwi-inline-bg,' + C.grid + ');border-radius:var(--gwi-inline-radius,12px);padding:var(--gwi-inline-pad,32px 28px);overflow:hidden}',
     ':host([data-inline]) .head,:host([data-inline]) .keyrow,:host([data-inline]) .foot{display:none!important}',
     '.head{margin:0 0 var(--gwi-head-gap,40px)}','.head:has(+ .keyrow.on){margin-bottom:24px}',
-    '.title{font-family:var(--gwi-font,' + FONT + ');font-weight:var(--gwi-title-weight,400);font-size:var(--gwi-title-size,24px);line-height:1.12;letter-spacing:-0.012em;margin:0;color:' + C.ink + ';text-wrap:balance}',
+    '.title{font-family:var(--gwi-font,' + FONT + ');font-weight:var(--gwi-title-weight,400);font-size:var(--gwi-title-size,20px);line-height:1.12;letter-spacing:-0.012em;margin:0;color:' + C.ink + ';text-wrap:balance}',
     '.sub{margin:10px 0 0;font-size:var(--gwi-sub-size,16px);font-weight:400;color:' + C.muted + ';max-width:60ch;text-wrap:pretty}',
     '.legend{display:flex;flex-wrap:wrap;gap:8px ' + KEYGAP + 'px;margin:0;padding:0;list-style:none;font-size:14px;font-weight:500;flex:1 1 auto;min-width:0}',
     '.legend.end{justify-content:flex-start}',
