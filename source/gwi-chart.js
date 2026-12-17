@@ -269,7 +269,7 @@
     S.highlight = a.highlight; S.flags = el.hasAttribute('flags') && el.getAttribute('flags') !== 'false';
     S.dsColor = el.getAttribute('color'); S.dsTrack = el.getAttribute('track-color'); S.heatMin = el.getAttribute('min-color'); S.heatMax = el.getAttribute('max-color'); /* heatmap: colour of the lowest and highest cell, design system token names */ /* donut-stat: design system token names */
     S.normalize = a.normalize !== 'false';
-    S.max = a.max ? +a.max : 0; S.min = a.min != null && a.min !== '' && !isNaN(+a.min) ? +a.min : null; /* heatmap: min and max set the ends of the colour scale and the key, for example min="0" max="40" */
+    S.grid = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i.test(a.grid || '') ? [+RegExp.$1, +RegExp.$2] : [10, 10]; /* inline-dots: grid="5x2" is columns x rows, default 10x10 */ S.max = a.max ? +a.max : 0; S.min = a.min != null && a.min !== '' && !isNaN(+a.min) ? +a.min : null; /* heatmap: min and max set the ends of the colour scale and the key, for example min="0" max="40" */
     S.ranked = el.hasAttribute('ranked') && el.getAttribute('ranked') !== 'false'; /* pink numbered circles beside the rows of a bar chart */
     S.refAttr = a.reference; /* a dotted reference line on a bar chart: reference='{"value":50,"label":"Majority"}' */
     S.lblW = parseFloat(getComputedStyle(el).getPropertyValue('--gwi-label-width')) || 0; /* --gwi-label-width: 45 (percent of the chart width the bar labels may use, 20 to 60) */
@@ -780,22 +780,22 @@
   /* inline-dots: a 10 by 10 dot matrix, one dot per percent of the total. The highlighted dots fill the end of the grid and appear one by one
    * on load. Defaults: lime.50 and neutral.40 */
   function buildInlineDots(d, S) {
-    var W = S.W, A = S.anim, I = insightParse(d, S, 'lime.50'), narrow = W < 560, side, X, H, gx, gy, base, hn = null;
+    var W = S.W, A = S.anim, I = insightParse(d, S, 'lime.50'), narrow = W < 560, side, X, H, gx, gy, base, hn = null, GC = Math.max(1, S.grid[0]), GR = Math.max(1, S.grid[1]), full = GC === 10 && GR === 10, gw, gh, gp; /* a smaller grid (grid="5x2") keeps the width of the full matrix but is only as tall as its rows, so the card shrinks with it */
     if (narrow) { /* the number sits left of the matrix, the rule and statement run under both */
-      side = Math.min(W * 0.5, 200); X = insightText(I, W, true, 0); gx = W - side; gy = 0; base = side + 28 - 21; H = base + 21 + (X.lines.length ? 26 + (X.lines.length - 1) * 20 + 8 : 8);
-      var nsz = clamp((W - side - 16) / (I.numTxt.length * 0.62), 34, 72); hn = { x: 0, y: nsz * 0.72, size: nsz, a: 'start' }; /* the top of the number lines up with the top of the matrix */
+      side = Math.min(W * 0.5, 200); gw = side; gp = gw / (Math.max(GC, GR) - 1 + 0.76); gh = full ? side : (GR - 1) * gp + gp * 0.76; side = gh; X = insightText(I, W, true, 0); gx = W - gw; gy = 0; base = side + 28 - 21; H = base + 21 + (X.lines.length ? 26 + (X.lines.length - 1) * 20 + 8 : 8);
+      var nsz = clamp((W - gw - 16) / (I.numTxt.length * 0.62), 34, 72); hn = { x: 0, y: nsz * 0.72, size: nsz, a: 'start' }; /* the top of the number lines up with the top of the matrix */
     }
     else {
-      side = clamp(W * 0.245, 100, 200); X = insightText(I, W, false, side, 370); H = Math.max(side, X.Bk); /* the statement is held to 370px wide */
+      side = clamp(W * 0.245, 100, 200); gw = side; gp = gw / (Math.max(GC, GR) - 1 + 0.76); if (!full) side = (GR - 1) * gp + gp * 0.76; X = insightText(I, W, false, side, 370); H = Math.max(side, X.Bk); /* the statement is held to 370px wide */
       if (H > side) { side = H; X = insightText(I, W, false, side, 370); H = Math.max(side, X.Bk); }
       side = H; gx = W - side; gy = 0; base = (H - X.Bk) / 2 + X.numH;
     }
-    var p = side / 9.76, sq = p * 0.76, rx = sq * 0.25, nHi = Math.round(I.share * 100), nGrey = 100 - nHi, T2 = 0.85, stag = clamp(0.9 / Math.max(1, nHi), 0.006, 0.03), grey = '', over = '', k;
-    for (k = 0; k < 100; k++) { /* all 100 grey dots ripple in first, then the highlighted ones turn on one by one, from the bottom right cell, right to left, upwards */
-      var rr = Math.floor(k / 10), cc = k % 10, x = gx + cc * p, y = gy + rr * p, cl = 'class="nopointer" aria-hidden="true" rx="' + r1(rx) + '"';
-      grey += '<rect ' + cl + ' x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(sq) + '" height="' + r1(sq) + '" fill="' + I.trk + '"' + (A ? ' opacity="0">' + an('opacity', 0, 1, 0.1 + ((9 - rr) + (9 - cc)) / 18 * 0.35, 0.25) + '</rect>' : '/>');
+    var NC = GC * GR, p = full ? side / 9.76 : gp, sq = p * 0.76, rx = sq * 0.25, nHi = Math.round(I.share * NC), nGrey = NC - nHi, T2 = 0.85, stag = clamp(0.9 / Math.max(1, nHi), 0.006, 0.03), grey = '', over = '', k;
+    if (!narrow) gy = (side - ((GR - 1) * p + sq)) / 2; gx = W - ((GC - 1) * p + sq); for (k = 0; k < NC; k++) { /* all 100 grey dots ripple in first, then the highlighted ones turn on one by one, from the bottom right cell, right to left, upwards */
+      var rr = Math.floor(k / GC), cc = k % GC, x = gx + cc * p, y = gy + rr * p, cl = 'class="nopointer" aria-hidden="true" rx="' + r1(rx) + '"';
+      grey += '<rect ' + cl + ' x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(sq) + '" height="' + r1(sq) + '" fill="' + I.trk + '"' + (A ? ' opacity="0">' + an('opacity', 0, 1, 0.1 + ((GR - 1 - rr) + (GC - 1 - cc)) / Math.max(1, GR + GC - 2) * 0.35, 0.25) + '</rect>' : '/>');
       if (k >= nGrey) { /* a hair larger than the grey dot under it, so no grey edge shows */
-        over += '<rect ' + cl + ' x="' + r1(x - 0.3) + '" y="' + r1(y - 0.3) + '" width="' + r1(sq + 0.6) + '" height="' + r1(sq + 0.6) + '" fill="' + I.col + '"' + (A ? ' opacity="0">' + an('opacity', 0, 1, T2 + (99 - k) * stag, 0.2) + '</rect>' : '/>');
+        over += '<rect ' + cl + ' x="' + r1(x - 0.3) + '" y="' + r1(y - 0.3) + '" width="' + r1(sq + 0.6) + '" height="' + r1(sq + 0.6) + '" fill="' + I.col + '"' + (A ? ' opacity="0">' + an('opacity', 0, 1, T2 + (NC - 1 - k) * stag, 0.2) + '</rect>' : '/>');
       }
     }
     var ruleEnd = narrow ? W : gx - 10;
@@ -1175,7 +1175,7 @@
     return FONTS_READY;
   }
 
-  var ATTRS = ['type', 'data', 'src', 'title', 'subtitle', 'source', 'base', 'question', 'aspect', 'unit', 'highlight', 'decimals', 'height', 'max', 'normalize', 'animate', 'table', 'download', 'flags', 'questions', 'question-url', 'source-url', 'ranked', 'reference', 'nav', 'filename', 'footnote', 'labels', 'layout', 'columns', 'color', 'track-color', 'background', 'min-color', 'max-color', 'min'];
+  var ATTRS = ['grid', 'type', 'data', 'src', 'title', 'subtitle', 'source', 'base', 'question', 'aspect', 'unit', 'highlight', 'decimals', 'height', 'max', 'normalize', 'animate', 'table', 'download', 'flags', 'questions', 'question-url', 'source-url', 'ranked', 'reference', 'nav', 'filename', 'footnote', 'labels', 'layout', 'columns', 'color', 'track-color', 'background', 'min-color', 'max-color', 'min'];
 
   var GwiChart = class extends HTMLElement {
     static get observedAttributes() { return ATTRS; }

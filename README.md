@@ -221,7 +221,7 @@ Each view holds the data for that chart type, in the same format as without a fi
 | `dot-plot` | Comparing values per category on one line | categories and series | Also `type="dot"` or `"dumbbell"`. Two or more series, a bar joins the dots. Values show only on hover |
 | `slope` | Change between two points in time | categories and series | Two or more series are the columns, one line per category, drawn as smooth curves. `highlight` colours one line and greys the rest |
 | `inline-donut` | Inline insight: one share of a total, half donut | value, label (optional total) | Also `donut-stat`. See Inline insights. The highlighted part sweeps clockwise and stays at its end position |
-| `inline-dots` | Inline insight: one share of a total, 10 by 10 dot matrix | value, label (optional total) | Also `dot-matrix`. See Inline insights. The highlighted dots appear one by one |
+| `inline-dots` | Inline insight: one share of a total, 10 by 10 dot matrix | value, label (optional total) | Also `dot-matrix`. See Inline insights. The highlighted dots appear one by one. `grid="5x2"` (columns x rows) swaps the 100 dots for a smaller grid, for example 10 dots for a share out of 10 |
 | `half-donut` | Share of a whole | items | Up to nine segments. Values sit on the segments, the biggest is the darkest, the key runs in two columns under a rule. Hover a segment to isolate it |
 
 ## Attributes
