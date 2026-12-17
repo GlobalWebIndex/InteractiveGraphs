@@ -147,7 +147,7 @@
     }
     sub.style.maxWidth = '';
   }
-  function labelFill(c) { return c === C.grey ? C.muted : c; } /* grey bars get readable grey numbers */
+  function labelFill(c) { c = c === C.grey ? C.muted : c; return 'var(--gwi-value,' + tokText(c) + ')'; } /* grey bars get readable grey numbers */
   function textOn(c) { return DARK_ON[c] ? C.ink100 : C.white; }
   function nice(max, pct) {
     if (pct && max > 50 && max <= 100) return { max: 100, step: 25 };
@@ -514,7 +514,7 @@
   function hoverLayer(g, d, cols, pos, S) {
     /* crosshair + dots, driven by the component's pointer handler */
     var o = '<g class="xh" style="display:none"><line y1="' + g.top + '" y2="' + g.base + '" stroke="' + C.axis + '" stroke-width="1.5" stroke-linecap="round"/>';
-    d.series.forEach(function (s, k) { o += '<circle r="5.5" fill="' + cols[k] + '" stroke="#fff" stroke-width="2.5"/>'; });
+    d.series.forEach(function (s, k) { o += '<circle r="5.5" fill="' + cols[k] + '" stroke="var(--gwi-dot-stroke,#fff)" stroke-width="2.5"/>'; });
     return o + '</g><rect class="hit-x" x="' + g.left + '" y="0" width="' + g.pw + '" height="' + g.base + '" fill="transparent"/>';
   }
   function xTips(d, S, cols, stacked, g) {
@@ -534,7 +534,7 @@
     for (k = ns - 1; k >= 0; k--) {
       var xs = [], ys = []; for (j = 0; j < n; j++) { xs.push(g.X(j)); ys.push(g.Y(d.series[k].values[j])); }
       if (n > 1) body += '<path class="dl" data-s="' + k + '" d="M' + r1(xs[0]) + ' ' + r1(ys[0]) + curve(xs, ys) + '" fill="none" stroke="' + cols[k] + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-      ends += '<circle data-s="' + k + '" cx="' + r1(xs[n - 1]) + '" cy="' + r1(ys[n - 1]) + '" r="5.5" fill="' + cols[k] + '" stroke="#fff" stroke-width="2.5"/>';
+      ends += '<circle data-s="' + k + '" cx="' + r1(xs[n - 1]) + '" cy="' + r1(ys[n - 1]) + '" r="5.5" fill="' + cols[k] + '" stroke="var(--gwi-dot-stroke,#fff)" stroke-width="2.5"/>';
     }
     if (g.endLab) { /* direct labels at the line ends, nudged apart */
       var lab = d.series.map(function (s, q) { return { k: q, y: g.Y(s.values[n - 1]) }; }).sort(function (a, b) { return a.y - b.y; });
@@ -549,7 +549,7 @@
     if (ns > 1) for (k = 0; k < ns; k++) for (j = 0; j < n; j++) { /* hovering a series shows every value on its line */
       if (j === n - 1 && g.endLab) continue;
       var px = g.X(j), py = g.Y(d.series[k].values[j]);
-      reveal += '<circle class="rv" data-s="' + k + '" cx="' + r1(px) + '" cy="' + r1(py) + '" r="5" fill="' + cols[k] + '" stroke="#fff" stroke-width="2.5" pointer-events="none"/>' +
+      reveal += '<circle class="rv" data-s="' + k + '" cx="' + r1(px) + '" cy="' + r1(py) + '" r="5" fill="' + cols[k] + '" stroke="var(--gwi-dot-stroke,#fff)" stroke-width="2.5" pointer-events="none"/>' +
         T(px, py - 14, S.vs(d.series[k].values[j]), { size: 13, w: 700, a: 'middle', fill: labelFill(cols[k]), cls: 'rv', attrs: ' data-s="' + k + '" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" pointer-events="none"' });
     }
     svg += '<g clip-path="url(#' + S.id + 'c)">' + body + '</g><g class="fade">' + ends + '</g>' + reveal + hoverLayer(g, d, cols, null, S);
@@ -966,7 +966,7 @@
       tips.push({ t: cat, rows: d.series.map(function (s) { return { c: col, n: s.name, v: S.vf(s.values[i]) }; }) });
       var pts = d.series.map(function (s, k) { return [XK(k), Y(s.values[i])]; });
       lines += '<path data-m="' + ti + '" d="' + slopeCurve(pts) + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-      pts.forEach(function (q) { lines += '<circle data-m="' + ti + '" cx="' + r1(q[0]) + '" cy="' + r1(q[1]) + '" r="6.5" fill="' + col + '" stroke="#fff" stroke-width="2"/>'; });
+      pts.forEach(function (q) { lines += '<circle data-m="' + ti + '" cx="' + r1(q[0]) + '" cy="' + r1(q[1]) + '" r="6.5" fill="' + col + '" stroke="var(--gwi-dot-stroke,#fff)" stroke-width="2"/>'; });
       var lv = S.vs(d.series[0].values[i]), rv = S.vs(d.series[ns - 1].values[i]), fade = { attrs: '', kids: '' };
       function tx(x, y, s, o) { o.attrs = ' data-m="' + ti + '" pointer-events="none"' + (A ? ' opacity="0"' : ''); o.kids = A ? an('opacity', 0, 1, dl, 0.4) : ''; return T(x, y, s, o); }
       labs += tx(xa - 14, ly[i] + 5, lv, { size: fs, w: 700, a: 'end', fill: lab }) + tx(xa - 14 - tw(lv, fs, 700) - 8, ly[i] + 5, cat, { size: fs, w: 500, a: 'end', fill: lab });
@@ -1008,7 +1008,7 @@
    * The stylesheet reads the variables directly. For colours drawn into the SVG, _tok() points each token colour at its variable. */
   var TOKS = [[C.pink, '--gwi-pink'], [C.lime, '--gwi-lime'], [C.deep, '--gwi-deep'], [C.dlime, '--gwi-dlime'], [C.orange, '--gwi-orange'], [C.dorange, '--gwi-dorange'], [C.ink, '--gwi-ink'], [C.ink100, '--gwi-ink-strong'], [C.muted, '--gwi-muted'], [C.soft, '--gwi-soft'], [C.grid, '--gwi-grid'], [C.track, '--gwi-track'], [C.axis, '--gwi-axis'], [C.grey, '--gwi-grey']];
   MAG.forEach(function (h, i) { if (i !== 6) TOKS.push([h, '--gwi-ramp-' + (i + 1)]); }); /* step 7 of the ramp is the brand pink */
-  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-pct-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height'];
+  var TOKMAP = {}, VARNAMES = ['--gwi-radius', '--gwi-font', '--gwi-number-font', '--gwi-title-size', '--gwi-title-weight', '--gwi-sub-size', '--gwi-stat-size', '--gwi-stat-label-size', '--gwi-stats-cols', '--gwi-stats-gap', '--gwi-stat-bar-height', '--gwi-head-gap', '--gwi-key-gap', '--gwi-pct-gap', '--gwi-label-width', '--gwi-foot-gap', '--gwi-btn-radius', '--gwi-btn-height', '--gwi-max-width', '--gwi-bar-height', '--gwi-value', '--gwi-dot-stroke'];
   TOKS.forEach(function (t) { TOKMAP[t[0].toUpperCase()] = t[1]; VARNAMES.push(t[1]); });
   var TOKRE = /(?<![,\w])#[0-9a-fA-F]{6}\b/g;
   function tokText(t) { return t.replace(TOKRE, function (h) { var v = TOKMAP[h.toUpperCase()]; return v ? 'var(' + v + ',' + h + ')' : h; }); }
@@ -1020,7 +1020,7 @@
     ':host([data-inline]) .wrap{background:var(--gwi-inline-bg,' + C.grid + ');border-radius:var(--gwi-inline-radius,12px);padding:var(--gwi-inline-pad,32px 28px);overflow:hidden}',
     ':host([data-inline]) .head,:host([data-inline]) .keyrow,:host([data-inline]) .foot{display:none!important}',
     '.head{margin:0 0 var(--gwi-head-gap,40px)}','.head:has(+ .keyrow.on){margin-bottom:24px}',
-    '.title{font-family:var(--gwi-font,' + FONT + ');font-weight:var(--gwi-title-weight,400);font-size:var(--gwi-title-size,clamp(24px,2.8vw,32px));line-height:1.12;letter-spacing:-0.012em;margin:0;color:' + C.ink + ';text-wrap:balance}',
+    '.title{font-family:var(--gwi-font,' + FONT + ');font-weight:var(--gwi-title-weight,400);font-size:var(--gwi-title-size,18px);line-height:1.12;letter-spacing:-0.012em;margin:0;color:' + C.ink + ';text-wrap:balance}',
     '.sub{margin:10px 0 0;font-size:var(--gwi-sub-size,16px);font-weight:400;color:' + C.muted + ';max-width:60ch;text-wrap:pretty}',
     '.legend{display:flex;flex-wrap:wrap;gap:8px ' + KEYGAP + 'px;margin:0;padding:0;list-style:none;font-size:14px;font-weight:500;flex:1 1 auto;min-width:0}',
     '.legend.end{justify-content:flex-start}',
